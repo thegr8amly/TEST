@@ -9,6 +9,10 @@ Evaluación de inglés **adaptativa y alineada al MCER (CEFR)** del Instituto In
 | Writing | Correo (60–120 palabras) + ensayo (150–250), 25 min | Rúbrica MCER con Claude (4 criterios) · respaldo automático provisional |
 | Speaking | 3 tareas grabadas con preparación | Transcripción en el navegador + rúbrica MCER con Claude (5 criterios) · audio para el docente |
 
+## Vista del examen
+
+![Así se ven las preguntas: Reading, Listening, Writing y Speaking](docs/screens/inter-preguntas-del-test.jpg)
+
 ## Stack
 
 Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · Vercel Blob (almacenamiento privado) · Anthropic SDK (calificación).
