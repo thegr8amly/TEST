@@ -6,6 +6,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { get, list, put } from "@vercel/blob";
 import type { BaselineRecord } from "./record";
+import type { MeasurementEvent } from "./trends";
 
 export const storageEnabled = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 const safe = (s: string) => /^[a-z0-9_-]{4,64}$/i.test(s);
@@ -72,3 +73,24 @@ export async function dispatchWebhook(rec: BaselineRecord) {
   }
 }
 
+
+// ── ELR measurements (T1…Tn) sent by INTERclassrooms ─────────────
+const safeSeg = (s: string) => /^[a-z0-9_-]{3,80}$/i.test(s);
+
+export async function saveMeasurement(m: MeasurementEvent): Promise<boolean> {
+  if (!storageEnabled() || !safeSeg(m.candidateId) || !safeSeg(m.measurementId)) return false;
+  await put(`measurements/${m.candidateId}/${m.measurementId}.json`, JSON.stringify(m), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
+  return true;
+}
+
+export async function listMeasurements(candidateId: string): Promise<MeasurementEvent[]> {
+  if (!storageEnabled() || !safeSeg(candidateId)) return [];
+  const { blobs } = await list({ prefix: `measurements/${candidateId}/`, limit: 500 });
+  const out = await Promise.all(
+    blobs.map(async (b) => {
+      const r = await get(b.pathname, { access: "private", useCache: false }).catch(() => null);
+      return r && r.statusCode === 200 ? (JSON.parse(await new Response(r.stream).text()) as MeasurementEvent) : null;
+    }),
+  );
+  return out.filter((m): m is MeasurementEvent => !!m);
+}
