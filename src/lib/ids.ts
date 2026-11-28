@@ -6,7 +6,12 @@ import "server-only";
 import { createHash, createHmac } from "node:crypto";
 
 export const ASSESSMENT_ID = "inter-placement";
-export const ASSESSMENT_VERSION = "1.0.0"; // bump on any change to items, routing, cut-offs or rubrics
+/**
+ * Bump on any change to items, routing, cut-offs, rubrics or placement.
+ * 1.0.0 initial · 1.1.0 approved module names (Advanced Excellium / Pro), bank expanded to
+ * 4 testlets per level, integrity policy and speaking-retry rule (approved 2026-11-28).
+ */
+export const ASSESSMENT_VERSION = "1.1.0";
 
 /** URL-safe, lowercase slug used for organization / cohort ids ("Liga Municipal Dominicana" → "liga-municipal-dominicana"). */
 export function slug(s: string) {

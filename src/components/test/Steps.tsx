@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { SPEAKING_TASKS, WRITING_TASKS } from "@/lib/bank/productive";
+import { READ_ALOUD, SPEAKING_TASKS } from "@/lib/bank/productive";
 import { asrAvailable, speakLines, ttsAvailable } from "./speech";
 import { Button, Card, Notice, SECTION_MINUTES, StepHeading, type CandidateIn, type InviteLink, type TestState } from "./shared";
 
@@ -68,8 +68,8 @@ export function Register({ initial, link, onSubmit }: { initial?: CandidateIn; l
 const SECTIONS = [
   { k: "Reading", t: `${SECTION_MINUTES.reading} min`, d: "5 bloques de textos con 3 preguntas cada uno. La dificultad se ajusta según tus respuestas." },
   { k: "Listening", t: `${SECTION_MINUTES.listening} min`, d: "5 audios con 3 preguntas cada uno. Cada audio puede reproducirse como máximo 2 veces." },
-  { k: "Writing", t: `${SECTION_MINUTES.writing} min`, d: `${WRITING_TASKS.length} tareas: ${WRITING_TASKS.map((w) => `${w.title.toLowerCase()} (${w.minWords}–${w.maxWords} palabras)`).join(" y ")}.` },
-  { k: "Speaking", t: "≈ 6 min", d: `${SPEAKING_TASKS.length} respuestas orales grabadas, cada una con tiempo de preparación.` },
+  { k: "Writing", t: `${SECTION_MINUTES.writing} min`, d: "2 tareas de escritura asignadas según el nivel que demuestres en Reading y Listening; cada una indica su extensión." },
+  { k: "Speaking", t: "≈ 8 min", d: `Parte 1: ${READ_ALOUD.length} frases para leer en voz alta. Parte 2: ${SPEAKING_TASKS.length} preguntas con tiempo de preparación; la grabación empieza y se corta automáticamente.` },
 ];
 
 export function Instructions({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
@@ -290,8 +290,8 @@ export function Devices({ onReady, onBack }: { onReady: () => void; onBack: () =
 const INTROS = {
   reading: { n: 1, t: "Reading", es: "Comprensión lectora", time: `${SECTION_MINUTES.reading} minutos`, pts: ["5 bloques de textos, 3 preguntas por bloque.", "La dificultad se ajusta a tus respuestas.", "No podrás volver a un bloque ya enviado."] },
   listening: { n: 2, t: "Listening", es: "Comprensión auditiva", time: `${SECTION_MINUTES.listening} minutos`, pts: ["5 audios, 3 preguntas por audio.", "Cada audio puede reproducirse como máximo 2 veces.", "Lee las preguntas antes de reproducir. No podrás volver atrás."] },
-  writing: { n: 3, t: "Writing", es: "Expresión escrita", time: `${SECTION_MINUTES.writing} minutos`, pts: WRITING_TASKS.map((w, i) => `Tarea ${i + 1}: ${w.title.toLowerCase()} (${w.minWords}–${w.maxWords} palabras).`).concat("Pegar texto está deshabilitado.") },
-  speaking: { n: 4, t: "Speaking", es: "Expresión oral", time: "≈ 6 minutos", pts: ["3 respuestas grabadas, con tiempo de preparación.", "La grabación empieza automáticamente tras la preparación.", "Habla con claridad, sin leer un texto preparado."] },
+  writing: { n: 3, t: "Writing", es: "Expresión escrita", time: `${SECTION_MINUTES.writing} minutos`, pts: ["2 tareas asignadas según tu nivel en Reading y Listening.", "Cada tarea indica el número de palabras esperado.", "Pegar texto está deshabilitado."] },
+  speaking: { n: 4, t: "Speaking", es: "Expresión oral", time: "≈ 8 minutos", pts: [`Parte 1: lee ${READ_ALOUD.length} frases en voz alta.`, `Parte 2: responde ${SPEAKING_TASKS.length} preguntas con tiempo definido.`, "La grabación empieza y se corta automáticamente. Habla con claridad."] },
 } as const;
 
 export function SectionIntro({ skill, onStart }: { skill: keyof typeof INTROS; onStart: () => void }) {
@@ -325,8 +325,8 @@ export function Review({ s, onSubmit }: { s: TestState; onSubmit: () => void }) 
   const rows = [
     { k: "Reading", v: `${s.blocks?.reading ?? countBlocks(s.reading)} de 5 bloques enviados${s.timedOut?.reading ? " · tiempo agotado" : ""}` },
     { k: "Listening", v: `${s.blocks?.listening ?? countBlocks(s.listening)} de 5 audios enviados${s.timedOut?.listening ? " · tiempo agotado" : ""}` },
-    { k: "Writing", v: WRITING_TASKS.map((w, i) => `Tarea ${i + 1}: ${words(s.writing[w.id])} palabras`).join(" · ") + (s.timedOut?.writing ? " · tiempo agotado" : "") },
-    { k: "Speaking", v: `${s.speaking.length} de ${SPEAKING_TASKS.length} respuestas grabadas${s.speaking.some((r) => !r.transcript) ? " · algunas sin transcripción automática (revisión docente)" : ""}` },
+    { k: "Writing", v: (s.writingTasks ?? []).map((w, i) => `Tarea ${i + 1}: ${words(s.writing[w.id])} palabras`).join(" · ") + (s.timedOut?.writing ? " · tiempo agotado" : "") },
+    { k: "Speaking", v: `Parte 1: ${s.speaking.filter((r) => r.taskId.startsWith("RA") && !r.interrupted).length} de ${READ_ALOUD.length} frases · Parte 2: ${s.speaking.filter((r) => r.taskId.startsWith("S") && !r.interrupted).length} de ${SPEAKING_TASKS.length} respuestas${s.speaking.some((r) => r.interrupted) ? " · algún elemento interrumpido" : ""}${s.speaking.some((r) => !r.interrupted && !r.transcript) ? " · algunas sin transcripción automática (revisión docente)" : ""}` },
   ];
   return (
     <div className="mx-auto max-w-2xl">

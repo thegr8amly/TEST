@@ -1,5 +1,5 @@
 /**
- * Guards for the assessment engine AND the approved academic parameters (v1.0).
+ * Guards for the assessment engine AND the approved academic parameters (v1.1.0, approved 2026-11-28).
  * A failing "academic lock" test means an academic parameter changed: that change
  * needs approval (docs/PENDING-ACADEMIC-APPROVAL.md) and a new assessmentVersion.
  */
@@ -7,12 +7,15 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { nextStep, gradeSection, type AnswerIn } from "../../src/lib/adaptive";
 import { BANK, getQuestion, LEVEL_ORDER, START_LEVEL_INDEX, TESTLETS_PER_SECTION } from "../../src/lib/bank";
-import { SPEAKING_TASKS, WRITING_TASKS } from "../../src/lib/bank/productive";
+import { READ_ALOUD, SPEAKING_MAX_ATTEMPTS, SPEAKING_TASKS, WRITING_BAND_RULE, WRITING_SETS, writingBandFor } from "../../src/lib/bank/productive";
+import { ASSESSMENT_VERSION } from "../../src/lib/ids";
+import { scoreReadAloud, sentenceAccuracy } from "../../src/lib/read-aloud";
 import { CEFR_BANDS, LEVEL_DIFFICULTY, scoreToCefr, THETA_SLOPE, thetaToScore } from "../../src/lib/cefr";
 import { estimateAbility, pCorrect } from "../../src/lib/irt";
 import { MODULES, recommendPlacement } from "../../src/lib/placement";
 
-describe("academic lock (v1.0)", () => {
+describe("academic lock (v1.1.0)", () => {
+  it("assessment version", () => assert.equal(ASSESSMENT_VERSION, "1.1.0"));
   it("CEFR cut-offs are unchanged", () => {
     assert.deepEqual(CEFR_BANDS.map((b) => [b.level, b.min, b.max]), [["A0", 0, 20], ["A1", 21, 30], ["A2", 31, 40], ["B1", 41, 50], ["B2", 51, 60], ["C1", 61, 70], ["C2", 71, 100]]);
   });
@@ -23,14 +26,21 @@ describe("academic lock (v1.0)", () => {
     assert.equal(Math.round(THETA_SLOPE * 1000), 8333);
   });
   it("item bank size and productive tasks are unchanged", () => {
-    assert.equal(BANK.reading.length, 12);
-    assert.equal(BANK.listening.length, 12);
-    assert.equal(BANK.reading.flatMap((t) => t.questions).length + BANK.listening.flatMap((t) => t.questions).length, 72);
-    assert.deepEqual(WRITING_TASKS.map((w) => [w.id, w.minWords, w.maxWords]), [["W1", 60, 120], ["W2", 150, 250]]);
+    assert.equal(BANK.reading.length, 24);
+    assert.equal(BANK.listening.length, 24);
+    for (const lvl of LEVEL_ORDER) for (const sk of ["reading", "listening"] as const) assert.equal(BANK[sk].filter((t) => t.level === lvl).length, 4, `${sk} ${lvl}`);
+    assert.equal(BANK.reading.flatMap((t) => t.questions).length + BANK.listening.flatMap((t) => t.questions).length, 144);
+    assert.deepEqual(WRITING_SETS.core.tasks.map((w) => [w.id, w.minWords, w.maxWords]), [["W1", 60, 120], ["W2", 150, 250]]);
+    assert.deepEqual(WRITING_SETS.foundation.tasks.map((w) => [w.id, w.minWords, w.maxWords]), [["WF1", 35, 70], ["WF2", 60, 100]]);
+    assert.deepEqual(WRITING_SETS.advanced.tasks.map((w) => [w.id, w.minWords, w.maxWords]), [["WA1", 150, 220], ["WA2", 180, 280]]);
+    assert.deepEqual(WRITING_BAND_RULE, { foundationMax: 40, coreMax: 60 });
     assert.deepEqual(SPEAKING_TASKS.map((s) => [s.id, s.prepSeconds, s.speakSeconds]), [["S1", 15, 45], ["S2", 25, 75], ["S3", 30, 90]]);
+    assert.deepEqual(READ_ALOUD.map((r) => [r.id, r.level]), [["RA1", "A1"], ["RA2", "A2"], ["RA3", "B1"], ["RA4", "B2"], ["RA5", "C1"], ["RA6", "C2"]]);
+    assert.equal(SPEAKING_MAX_ATTEMPTS, 2);
   });
   it("placement thresholds are unchanged", () => {
     assert.deepEqual(MODULES.map((m) => [m.id, m.minIndex]), [["BAS-1", 0], ["BAS-2", 27], ["INT-1", 37], ["INT-2", 47], ["ADV-1", 57], ["ADV-2", 66]]);
+    assert.deepEqual(MODULES.slice(4).map((m) => [m.name, m.cefrTarget]), [["Advanced Excellium", "B2 alto"], ["Advanced Pro", "C1 inicial"]]);
   });
 });
 
@@ -90,5 +100,31 @@ describe("placement", () => {
     assert.equal(p.module.id, "INT-2");
     assert.ok(p.reviewRequired);
     assert.ok(p.alerts.some((a) => a.code === "PENDING_REVIEW"));
+  });
+});
+
+describe("v1.1 productive rules", () => {
+  it("assigns the writing band from the objective mean", () => {
+    assert.equal(writingBandFor(null), "core");
+    assert.equal(writingBandFor(35), "foundation");
+    assert.equal(writingBandFor(40), "foundation");
+    assert.equal(writingBandFor(41), "core");
+    assert.equal(writingBandFor(60), "core");
+    assert.equal(writingBandFor(61), "advanced");
+  });
+  it("new item answer positions are balanced", () => {
+    const ext = [...BANK.reading.slice(12), ...BANK.listening.slice(12)].flatMap((t) => t.questions);
+    const counts = [0, 0, 0, 0];
+    for (const q of ext) counts[q.answer]++;
+    assert.deepEqual(counts, [18, 18, 18, 18]);
+  });
+  it("read-aloud intelligibility rewards accurate reading", () => {
+    assert.equal(sentenceAccuracy("My name is Laura and I work in a bank in the city.", "my name is laura and i work in a bank in the city"), 1);
+    assert.ok(sentenceAccuracy("I'd like to change my appointment.", "I like to change my appointment") > 0.6);
+    assert.equal(sentenceAccuracy("Hello there", ""), 0);
+    const perfect = scoreReadAloud(READ_ALOUD.map((r) => ({ taskId: r.id, transcript: r.sentence })));
+    const none = scoreReadAloud([]);
+    assert.equal(perfect.accuracy, 1);
+    assert.equal(none.accuracy, null);
   });
 });

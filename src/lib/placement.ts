@@ -1,8 +1,9 @@
 /**
- * INTER curriculum map. EDIT HERE to match the official mod catalogue.
- * Source: INTER IAS Knowledge Base v1 §3.1 — Basic Introduction (A1), Basic Interactive (A2),
- * Intermediate Productive (B1), Intermediate Master (B2), advanced stage (B2+/C1).
- * The two advanced mod names are placeholders pending academic validation.
+ * INTER curriculum map (approved by INTER academic direction, 2026-11-28, assessment v1.1.0).
+ * Basic Introduction (A1) → Basic Interactive (A2) → Intermediate Productive (B1) →
+ * Intermediate Master (B2) → Advanced Excellium (B2 alto) → Advanced Pro (C1 inicial).
+ * The advanced stage concludes between high B2 and low C1 (programme exit goal).
+ * Ids are stable identifiers used in stored results — never reuse or renumber them.
  */
 import { scoreToCefr, type Cefr } from "./cefr";
 
@@ -13,7 +14,7 @@ export interface InterModule {
   name: string;
   cefrTarget: string;
   description: string;
-  /** minimum placement index (0–100) to be placed in this mod */
+  /** minimum placement index (0–100) to be placed in this module */
   minIndex: number;
   provisionalName?: boolean;
 }
@@ -23,11 +24,11 @@ export const MODULES: InterModule[] = [
   { id: "BAS-2", order: 2, program: "Basic", name: "Basic Interactive", cefrTarget: "A2", minIndex: 27, description: "Interacción básica ampliada, tareas familiares y conversación guiada." },
   { id: "INT-1", order: 3, program: "Intermediate", name: "Intermediate Productive", cefrTarget: "B1", minIndex: 37, description: "Producción y comprensión en situaciones conocidas; mayor autonomía." },
   { id: "INT-2", order: 4, program: "Intermediate", name: "Intermediate Master", cefrTarget: "B2", minIndex: 47, description: "Interacción y desempeño en temas complejos con mayor precisión." },
-  { id: "ADV-1", order: 5, program: "Advanced", name: "Advanced I", cefrTarget: "B2+ / C1", minIndex: 57, provisionalName: true, description: "Comunicación profesional avanzada, argumentación y precisión." },
-  { id: "ADV-2", order: 6, program: "Advanced", name: "Advanced II · Executive", cefrTarget: "C1", minIndex: 66, provisionalName: true, description: "Desempeño ejecutivo: presentaciones, negociación y vocería en inglés." },
+  { id: "ADV-1", order: 5, program: "Advanced", name: "Advanced Excellium", cefrTarget: "B2 alto", minIndex: 57, description: "Comunicación profesional avanzada: argumentación, precisión y registro formal en contextos complejos." },
+  { id: "ADV-2", order: 6, program: "Advanced", name: "Advanced Pro", cefrTarget: "C1 inicial", minIndex: 66, description: "Desempeño de alto nivel: presentaciones, negociación y vocería. Meta de salida del programa (B2 alto – C1 inicial)." },
 ];
 // Rule of thumb behind the cut-offs: the bottom ~60% of a CEFR band consolidates that level;
-// the top ~40% moves on to the mod that targets the next level.
+// the top ~40% moves on to the module that targets the next level.
 
 export type SkillKey = "reading" | "listening" | "writing" | "speaking";
 export const SKILL_LABEL_ES: Record<SkillKey, string> = { reading: "Lectura", listening: "Comprensión auditiva", writing: "Escritura", speaking: "Expresión oral" };

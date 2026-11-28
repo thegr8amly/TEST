@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { bandInfo, CEFR_BANDS } from "@/lib/cefr";
+import { DECISION_ES } from "@/lib/integrity";
 import { MODULES, SKILL_LABEL_ES, type SkillKey } from "@/lib/placement";
 import type { BaselineRecord, PublicRecord } from "@/lib/record";
 import { BrandLockup } from "./Brand";
@@ -18,6 +19,7 @@ const STATUS: Record<string, { t: string; c: string; icon: string }> = {
   provisional: { t: "Provisional", c: "text-[#7a4d00] bg-gold-100", icon: "◐" },
   pending_review: { t: "Revisión docente", c: "text-[#9b1c26] bg-sdg-red/10", icon: "!" },
 };
+const BAND_ES: Record<string, string> = { foundation: "básico (A1–A2)", core: "intermedio (B1–B2)", advanced: "avanzado (C1–C2)" };
 const HATCH = "repeating-linear-gradient(135deg, #132544 0 4px, #5b6b8a 4px 7px)";
 
 /** Position (%) of a score on the 0–100 scale. Bands are uneven (0–20, 21–30 … 71–100). */
@@ -156,6 +158,15 @@ export function ReportView({ rec, evidence }: { rec: PublicRecord; evidence?: Ba
           </div>
         </section>
 
+        {rec.status && rec.status.decision !== "clear" && (
+          <div role="status" className={`rounded-2xl border px-5 py-4 text-sm ${rec.status.decision === "invalidated" || rec.status.decision === "retake" ? "border-sdg-red/40 bg-sdg-red/5 text-[#9b1c26]" : rec.status.decision === "validated" ? "border-sdg-green/40 bg-sdg-green/5 text-[#2c6e22]" : "border-gold/60 bg-gold-100 text-[#5c3b00]"}`}>
+            <strong>{DECISION_ES[rec.status.decision]}.</strong>{" "}
+            {rec.status.underReview && "Este resultado será confirmado por la coordinación académica antes de considerarse definitivo."}
+            {rec.status.decision === "retake" && "Comunícate con INTER para programar una nueva evaluación."}
+            {rec.status.decision === "invalidated" && "Este resultado no tiene validez académica."}
+          </div>
+        )}
+
         {/* ── Skills profile ─────────────────────────────── */}
         <section className="rounded-2xl border border-line bg-white p-6 sm:p-8" aria-labelledby="perfil">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -171,7 +182,11 @@ export function ReportView({ rec, evidence }: { rec: PublicRecord; evidence?: Ba
           </div>
           <div className="grid grid-cols-[110px_1fr] gap-x-4 sm:grid-cols-[130px_1fr_150px]"><span /><BandAxis /></div>
           <ul className="mt-4 grid gap-1 text-xs text-slate-600 sm:grid-cols-2">
-            {SKILLS.map(({ k, en }) => <li key={k}><strong className="text-navy">{en}:</strong> {METHOD[rec.skills[k].method]}{rec.skills[k].note ? ` — ${rec.skills[k].note}` : ""}</li>)}
+            {SKILLS.map(({ k, en }) => {
+              const ev = rec.skills[k].evidence;
+              const extra = k === "writing" && ev?.writingBand ? ` · tareas de nivel ${BAND_ES[ev.writingBand]}` : k === "speaking" && ev?.readAloudAccuracy != null ? ` · lectura en voz alta: ${Math.round(ev.readAloudAccuracy * 100)} % de inteligibilidad (indicativo)` : "";
+              return <li key={k}><strong className="text-navy">{en}:</strong> {METHOD[rec.skills[k].method]}{extra}{rec.skills[k].note ? ` — ${rec.skills[k].note}` : ""}</li>;
+            })}
           </ul>
         </section>
 
@@ -299,6 +314,31 @@ function AdminEvidence({ rec }: { rec: BaselineRecord }) {
         <h2 id="evid" className="font-display text-lg font-extrabold text-navy">Evidencias · solo administración</h2>
         <p className="text-xs text-slate-600">Visible únicamente con sesión de administrador. No se incluye en el reporte del candidato.</p>
       </div>
+      {rec.adjudication && (
+        <div className="rounded-xl border border-line p-4">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-semibold text-navy">Integridad:</span>
+            <span className={`rounded-md px-2 py-0.5 text-xs font-bold ${rec.adjudication.level === "high" ? "bg-sdg-red/10 text-[#9b1c26]" : rec.adjudication.level === "low" ? "bg-gold-100 text-[#5c3b00]" : "bg-sdg-green/10 text-[#2c6e22]"}`}>{rec.adjudication.level === "high" ? "Alta" : rec.adjudication.level === "low" ? "Baja" : "Sin incidencias"}</span>
+            <span className="text-slate-700">· {DECISION_ES[rec.adjudication.decision]}</span>
+          </div>
+          {rec.adjudication.reasons.length > 0 && <p className="mt-1 text-sm text-slate-700">{rec.adjudication.reasons.join(" · ")}</p>}
+          {rec.adjudication.history?.map((h, i) => <p key={i} className="mt-1 text-xs text-slate-600">{new Date(h.at).toLocaleString("es-DO")} — {DECISION_ES[h.decision]}{h.note ? `: ${h.note}` : ""}</p>)}
+          <form action="/api/admin/adjudicate" method="post" className="mt-3 flex flex-wrap items-end gap-2">
+            <input type="hidden" name="id" value={rec.id} />
+            <label className="text-xs font-semibold text-slate-600">Decisión
+              <select name="decision" defaultValue="validated" className="mt-1 block rounded-lg border border-line bg-white px-3 py-2 text-sm text-navy">
+                <option value="validated">Validar resultado</option>
+                <option value="retake">Requerir repetición</option>
+                <option value="invalidated">Anular resultado</option>
+              </select>
+            </label>
+            <label className="min-w-56 flex-1 text-xs font-semibold text-slate-600">Nota (opcional)
+              <input name="note" maxLength={500} className="mt-1 block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-navy" />
+            </label>
+            <button className="rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white">Registrar decisión</button>
+          </form>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         <Stat l="Duración" v={`${Math.round(rec.durationSec / 60)} min`} />
         <Stat l="Cambios de pestaña" v={ig.tabSwitches} />
@@ -328,7 +368,7 @@ function AdminEvidence({ rec }: { rec: BaselineRecord }) {
       ))}
       {rec.responses.speaking.map((s) => (
         <div key={s.taskId}>
-          <h3 className="font-display text-sm font-bold text-navy">Speaking {s.taskId} · {s.durationSec}s · ASR {s.asrConfidence?.toFixed(2) ?? "n/d"}</h3>
+          <h3 className="font-display text-sm font-bold text-navy">Speaking {s.taskId.startsWith("RA") ? `Parte 1 · ${s.taskId}` : `Parte 2 · ${s.taskId}`} · {s.durationSec}s · ASR {s.asrConfidence?.toFixed(2) ?? "n/d"}{s.interrupted ? " · interrumpido" : ""}</h3>
           {s.audioPath && <audio controls preload="none" className="mt-2 w-full" src={`/api/admin/audio?path=${encodeURIComponent(s.audioPath)}`} />}
           <p className="mt-2 rounded-lg bg-mist p-4 text-sm italic text-slate-800">{s.transcript || "(sin transcripción)"}</p>
         </div>

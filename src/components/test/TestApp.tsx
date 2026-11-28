@@ -139,7 +139,7 @@ export default function TestApp() {
         reading: state.reading,
         listening: state.listening,
         writing: Object.entries(state.writing).map(([taskId, text]) => ({ taskId, text })),
-        speaking: state.speaking.map(({ taskId, transcript, durationSec, asrConfidence, audioPath }) => ({ taskId, transcript, durationSec, asrConfidence, audioPath })),
+        speaking: state.speaking.map(({ taskId, transcript, durationSec, asrConfidence, audioPath, interrupted }) => ({ taskId, transcript, durationSec, asrConfidence, audioPath, interrupted })),
         integrity: { copyAttempts: 0, screenshotAttempts: 0, focusLosses: 0, fullscreenExits: 0, printAttempts: 0, devtoolsAttempts: 0, sessionResumes: 0, ...state.integrity, userAgent: navigator.userAgent.slice(0, 400), speechRecognition: asrAvailable() },
       };
       // idempotent on the server (same attemptId → same stored result), so retries are safe
@@ -163,6 +163,27 @@ export default function TestApp() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- auto-retry when the connection returns
     if (online && submitError && s?.stage === "submitting") submit(s);
   }, [online]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // v1.1: the server assigns the Writing tasks from the Reading/Listening level.
+  const [assignError, setAssignError] = useState(false);
+  const assigning = useRef(false);
+  const assignWriting = useCallback(async (state: TestState) => {
+    if (assigning.current) return;
+    assigning.current = true;
+    setAssignError(false);
+    try {
+      const r = await fetchJSON<{ tasks: TestState["writingTasks"] }>("/api/writing/assign", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ reading: state.reading, listening: state.listening }) });
+      update((p) => ({ ...p, writingTasks: r.tasks }));
+    } catch {
+      setAssignError(true);
+    } finally {
+      assigning.current = false;
+    }
+  }, [update]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the network request for the writing tasks
+    if (s && (s.stage === "intro-writing" || s.stage === "writing") && !s.writingTasks?.length) assignWriting(s);
+  }, [s?.stage, s?.writingTasks, assignWriting]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (resume) {
     return (
@@ -214,9 +235,22 @@ export default function TestApp() {
               onDone={(t) => go("intro-writing", { listeningDone: true, timedOut: { ...s.timedOut, listening: t } })} />
           )}
 
-          {s.stage === "intro-writing" && <SectionIntro skill="writing" onStart={() => startTimed("writing")} />}
+          {s.stage === "intro-writing" && (s.writingTasks?.length ? (
+            <SectionIntro skill="writing" onStart={() => startTimed("writing")} />
+          ) : (
+            <div className="mx-auto max-w-2xl rounded-2xl border border-line bg-white p-8 text-center" role="status">
+              {assignError ? (
+                <>
+                  <p className="text-slate-700">No pudimos preparar la sección de escritura. Tus respuestas están guardadas.</p>
+                  <Button className="mt-4" onClick={() => assignWriting(s)}>Reintentar</Button>
+                </>
+              ) : (
+                <p className="flex items-center justify-center gap-3 text-slate-600"><span className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-navy" aria-hidden />Preparando la sección de escritura…</p>
+              )}
+            </div>
+          ))}
           {s.stage === "writing" && (
-            <WritingSection values={s.writing} deadline={s.deadlines.writing!}
+            <WritingSection tasks={s.writingTasks ?? []} values={s.writing} deadline={s.deadlines.writing!}
               onChange={(id, text) => update((p) => ({ ...p, writing: { ...p.writing, [id]: text } }))}
               onPaste={() => update((p) => ({ ...p, integrity: { ...p.integrity, pasteAttempts: p.integrity.pasteAttempts + 1 } }))}
               onDone={(t) => go("intro-speaking", { timedOut: { ...s.timedOut, writing: t } })} />
@@ -224,7 +258,8 @@ export default function TestApp() {
 
           {s.stage === "intro-speaking" && <SectionIntro skill="speaking" onStart={() => { enterFullscreen(); go("speaking"); }} />}
           {s.stage === "speaking" && (
-            <SpeakingSection attemptId={s.attemptId} done={s.speaking}
+            <SpeakingSection attemptId={s.attemptId} done={s.speaking} attempts={s.speakingAttempts ?? {}}
+              onAttempt={(id) => update((p) => ({ ...p, speakingAttempts: { ...p.speakingAttempts, [id]: (p.speakingAttempts?.[id] ?? 0) + 1 } }))}
               onTask={(r) => update((p) => ({ ...p, speaking: [...p.speaking.filter((x) => x.taskId !== r.taskId), r] }))}
               onDone={() => go("review")} />
           )}
@@ -254,7 +289,7 @@ function Shell({ children, phase = -1, name, timer, focus = false, online, saved
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
           {focus ? <BrandLockup href="#" /> : <BrandLockup />}
           {phase >= 0 && (
-            <nav aria-label="Progreso de la evaluación" className="hidden xl:block">
+            <nav aria-label="Progreso de la evaluación" className="hidden 2xl:block">
               <ol className="flex items-center gap-1 text-xs font-semibold">
                 {PHASES.map((p, i) => (
                   <li key={p.label} className="flex items-center gap-1" aria-current={i === phase ? "step" : undefined}>
@@ -276,7 +311,7 @@ function Shell({ children, phase = -1, name, timer, focus = false, online, saved
           </div>
         </div>
         {phase >= 0 && (
-          <div className="h-1 bg-line xl:hidden" aria-hidden><div className="h-full bg-navy transition-[width] duration-500" style={{ width: `${((phase + 1) / PHASES.length) * 100}%` }} /></div>
+          <div className="h-1 bg-line 2xl:hidden" aria-hidden><div className="h-full bg-navy transition-[width] duration-500" style={{ width: `${((phase + 1) / PHASES.length) * 100}%` }} /></div>
         )}
       </header>
       {!online && (

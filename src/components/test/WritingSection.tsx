@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
-import { WRITING_TASKS } from "@/lib/bank/productive";
-import { Button, Card, useCountdown } from "./shared";
+import { Button, Card, useCountdown, type WritingTaskPublic } from "./shared";
 
 const count = (t: string) => (t.match(/\S+/g) ?? []).length;
 
-export function WritingSection({ values, deadline, onChange, onPaste, onDone }: {
+export function WritingSection({ tasks, values, deadline, onChange, onPaste, onDone }: {
+  /** tasks assigned by the server from the Reading/Listening level */
+  tasks: WritingTaskPublic[];
   values: Record<string, string>;
   deadline: number;
   onChange: (taskId: string, text: string) => void;
@@ -15,7 +16,7 @@ export function WritingSection({ values, deadline, onChange, onPaste, onDone }: 
   const [tab, setTab] = useState(0);
   const [confirm, setConfirm] = useState(false);
   useCountdown(deadline, () => onDone(true));
-  const task = WRITING_TASKS[tab];
+  const task = tasks[tab];
   const text = values[task.id] ?? "";
   const words = count(text);
   const inRange = words >= task.minWords && words <= task.maxWords;
@@ -26,7 +27,7 @@ export function WritingSection({ values, deadline, onChange, onPaste, onDone }: 
         <div>
           <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-royal">Writing</p>
           <div role="tablist" aria-label="Tareas de escritura" className="mt-2 inline-flex rounded-xl border border-line bg-white p-1">
-            {WRITING_TASKS.map((t, i) => {
+            {tasks.map((t, i) => {
               const w = count(values[t.id] ?? "");
               return (
                 <button

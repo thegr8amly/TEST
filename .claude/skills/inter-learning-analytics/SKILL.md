@@ -42,14 +42,16 @@ responses{reading[], listening[] (item-level), readingRoute[], listeningRoute[],
 - `status`: `scored` · `provisional` (heuristic or low-confidence AI; teacher review recommended) · `pending_review` (no score; excluded from the overall).
 - `method`: `irt-eap` · `ai-rubric` · `heuristic` · `none`.
 - Scores are integers 0–100 on the INTER scale; CEFR bands are listed in `inter-assessment-standards` §4.
-- Alert codes: `SKILL_GAP`, `PENDING_REVIEW`, `PROVISIONAL`, `INTEGRITY_TABS`, `INTEGRITY_SCREENSHOT`, `INTEGRITY_COPY`, `INTEGRITY_TOOLS`, `INTEGRITY_FOCUS`. Severities: `info` · `warning` · `critical`.
+- Alert codes: `SKILL_GAP`, `PENDING_REVIEW`, `PROVISIONAL`, `INTEGRITY_TABS`, `INTEGRITY_SCREENSHOT`, `INTEGRITY_COPY`, `INTEGRITY_TOOLS`, `INTEGRITY_FOCUS`, `INTEGRITY_REVIEW`; trend codes `PERFORMANCE_DROP`, `BELOW_BASELINE`. Severities: `info` · `warning` · `critical`.
 
 ## 3. T0 and the learning curve
 
 - The Placement Test produces **T0** for each skill. Later measurements (module oral, midterm, final, re-test) are T1…Tn on the same 0–100 scale where possible, keyed by `candidateId` + `assessmentId` + `completedAt`.
-- Proposed measurement shape for ELR/INTERclassrooms (pending approval): `{candidateId, studentId, organizationId, cohortId, measurement:"T1", source, skill, score, cefr, status, takenAt, assessmentVersion}`.
-- Trend: compare each Tn with T0 and with Tn-1. Suggested alert (pending academic approval): a drop of more than 8 points in any skill, or entering the *Intervention* band of the ELR (< 70 in internal course grades). Do not mix course grades (the ELR weights: oral 25 / participation 10 / midterm 20 / final 20 / attendance 15 / homework 10) with CEFR proficiency scores.
+- Measurement API (A10, approved): `POST /api/measurements` (Bearer `ADMIN_KEY`) with body `{candidateId | email, measurementId, label:"T1", source, takenAt, assessmentVersion?, skills:{reading, listening, writing, speaking, overall}}`. It is stored in Blob under `measurements/{candidateId}/{measurementId}.json`, and posting the same `measurementId` again is idempotent. The response returns the active alerts. `GET /api/candidates/{candidateId}/trend` returns T0 (from the latest placement) plus T1…Tn and the alerts.
+- Trend rule (`src/lib/trends.ts`): `PERFORMANCE_DROP` (warning) when a skill drops more than 8 points against Tn-1, and `BELOW_BASELINE` (critical) when it drops more than 8 points against T0. Course grades in the ELR's *Intervention* band (< 70) are a separate signal. Do not mix course grades (the ELR weights: oral 25 / participation 10 / midterm 20 / final 20 / attendance 15 / homework 10) with CEFR proficiency scores.
 - ELR participant states: On Track · Monitoring · Intervention · Inactive. The placement maps `reviewRequired = true` to **Monitoring**.
+
+- Additive v1.1 fields: `adjudication {level, reasons, decision: clear|pending|validated|retake|invalidated, note?, decidedAt?, history?}`; `skills.*.evidence {writingBand, readAloudAccuracy}`; `responses.speaking[].interrupted`. Exclude `invalidated` attempts from T0 and from analytics.
 
 ## 4. Segmentation
 
@@ -64,7 +66,7 @@ Every result can be filtered by candidate, organization, cohort, skill, level, s
 | CSV | `GET /api/admin/export?org=&cohort=&period=&level=&status=&q=` | Admin session |
 | Google Sheets (interim) | Apps Script `doPost` (see `docs/INTEGRATION.md`) | Webhook secret |
 
-Storage today: private Vercel Blob (`results/{attemptId}.json`, `audio/{attemptId}/{S1-3}.webm`). The adapter lives in `src/lib/storage.ts`; to migrate to the INTERclassrooms database, replace its four functions.
+Storage today: private Vercel Blob (`results/{attemptId}.json`, `audio/{attemptId}/{RA1-6|S1-3}.webm`, `measurements/{candidateId}/*.json`). The adapter lives in `src/lib/storage.ts`; to migrate to the INTERclassrooms database, replace its four functions.
 
 ## 6. Privacy & security rules
 

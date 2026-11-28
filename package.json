@@ -13,7 +13,9 @@
     "test": "tsx --conditions=react-server --test tests/unit/*.test.ts",
     "test:e2e": "node tests/e2e/candidate-flow.cjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "og": "tsx scripts/og/render.tsx"
+    "og": "tsx scripts/og/render.tsx",
+    "calibrate": "tsx --conditions=react-server scripts/calibrate.ts",
+    "standard-setting": "tsx --conditions=react-server scripts/standard-setting.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

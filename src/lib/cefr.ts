@@ -52,3 +52,9 @@ export function cefrToScore(level: Cefr, position: "low" | "mid" | "high" = "mid
   if (level === "A0") return position === "low" ? 8 : position === "mid" ? 14 : 19;
   return position === "low" ? b.min + 1 : position === "mid" ? Math.round((b.min + b.max) / 2) : b.max - 1;
 }
+
+/** Highest INTER score allowed for a CEFR ceiling (e.g. "B1" → 50). */
+export function scoreCap(level: string): number {
+  const b = CEFR_BANDS.find((x) => x.level === level);
+  return b ? b.max : 100;
+}

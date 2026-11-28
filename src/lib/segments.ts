@@ -15,7 +15,7 @@ export function applyFilter(all: BaselineRecord[], f: SegmentFilter) {
       (!f.cohort || cohortOf(r) === f.cohort) &&
       (!f.period || periodOf(r) === f.period) &&
       (!f.level || r.overall.cefr === f.level) &&
-      (!f.status || (f.status === "review" ? r.placement.reviewRequired : !r.placement.reviewRequired)) &&
+      (!f.status || (f.status === "integrity" ? r.adjudication?.decision === "pending" : f.status === "review" ? r.placement.reviewRequired : !r.placement.reviewRequired)) &&
       (!q || `${r.candidate.fullName} ${r.candidate.email} ${r.candidate.studentId ?? ""} ${r.id}`.toLowerCase().includes(q)),
   );
 }

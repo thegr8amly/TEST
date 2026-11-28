@@ -46,6 +46,14 @@ Si defines `RESULTS_WEBHOOK_SECRET`, se envía la cabecera `X-Inter-Signature` =
 ### b) API de consulta
 `GET /api/results/{attemptId}` con `Authorization: Bearer <ADMIN_KEY>` → Baseline Record completo.
 
+### b2) Mediciones posteriores (T1…Tn) y alertas de tendencia
+`POST /api/measurements` con `Authorization: Bearer <ADMIN_KEY>`. INTERclassrooms envía cada evaluación posterior:
+```json
+{ "email": "ana@empresa.com", "measurementId": "T1-INT1-midterm", "label": "T1", "source": "midterm",
+  "takenAt": "2027-02-15T14:00:00Z", "skills": { "reading": 52, "listening": 47, "writing": 50, "speaking": 45, "overall": 49 } }
+```
+La respuesta incluye las alertas activas. `PERFORMANCE_DROP` salta cuando una habilidad cae más de 8 puntos respecto a la medición anterior; `BELOW_BASELINE`, cuando cae más de 8 puntos respecto a T0. `GET /api/candidates/{candidateId}/trend` devuelve la serie completa (T0 + T1…Tn) con sus alertas.
+
 ### c) Exportación CSV
 `/api/admin/export?org=&cohort=&period=&level=&status=` (requiere sesión de administrador) — incluye `attempt_id`, `candidate_id`, `organization_id`, `cohort_id`, versiones y columnas alineadas con *ELR_INTER › 01_SETUP › Lista de participantes* (Student ID, nombres, correo, teléfono, **Baseline CEFR**) + T0 por habilidad, módulo y alertas.
 
@@ -92,8 +100,8 @@ Cuando la plataforma tenga su base de datos, basta con reemplazar las 4 funcione
 
 ## 6. Calibración y próximos pasos
 
-- **Audio**: v1 usa síntesis de voz del navegador. Para producción, grabar los 12 guiones de `src/lib/bank/listening.ts` y colocar `public/audio/{testletId}.mp3`; el reproductor los usa automáticamente.
-- **Banco de ítems**: 36 ítems de Reading + 36 de Listening (2 bloques por nivel). Ampliar a ≥4 bloques por nivel para seguridad del examen; las dificultades deben recalibrarse con datos reales (~200 respuestas por ítem).
-- **Módulos**: los nombres "Advanced I / II" son provisionales; ajustar en `src/lib/placement.ts`.
-- **Speaking**: la transcripción automática funciona en Chrome/Edge. En otros navegadores el audio se guarda y queda `pending_review`.
-- **Aviso**: es una evaluación diagnóstica interna alineada al MCER, no una certificación oficial externa.
+- **Banco de ítems:** 72 ítems de Reading y 72 de Listening, con 4 bloques por nivel. La calibración empírica se ejecuta con `npm run calibrate -- --blob`, que genera un informe pero no aplica cambios. El panel de puntos de corte sigue `docs/standard-setting/PROTOCOL.md`.
+- **Audio (A6, pendiente de confirmar):** hoy se usa la síntesis de voz del navegador. Para usar audio de estudio, coloca `public/audio/{testletId}.mp3` y el reproductor lo usará automáticamente.
+- **Módulos:** Advanced Excellium (B2 alto) → Advanced Pro (C1 inicial).
+- **Speaking:** la transcripción automática funciona en Chrome y Edge. En otros navegadores el audio se guarda y la habilidad queda en `pending_review`.
+- **Aviso:** es una evaluación diagnóstica interna alineada al MCER, no una certificación oficial externa.

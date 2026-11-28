@@ -1,19 +1,21 @@
-# Asuntos pendientes de aprobación académica
+# Decisiones académicas — estado
 
-Ninguno de estos puntos está implementado. Los parámetros vigentes (v1.0) siguen protegidos por las pruebas `tests/unit/assessment.test.ts`. Cada propuesta indica su justificación y su impacto. Si se aprueba, se implementa subiendo `ASSESSMENT_VERSION`.
+El 2026-11-28 la dirección aprobó para ejecución los puntos A1, A2, A3, A4, A5, A8, A9 y A10, que se implementan en **v1.1.0**. Los puntos A6 y A7 quedan **pendientes de confirmación**. Los parámetros vigentes están protegidos por `tests/unit/assessment.test.ts`; cualquier cambio exige subir `ASSESSMENT_VERSION`.
 
-| # | Propuesta | Justificación | Impacto | Estado |
-|---|---|---|---|---|
-| A1 | **Validar formalmente los parámetros v1.0**: tiempos (20/15/25 min), Speaking (15/45 · 25/75 · 30/90 s), 2 reproducciones, 5 bloques, inicio en B1, umbrales de enrutamiento 0.66/0.34 | Los fijó el equipo técnico en el diseño inicial. Falta el aval explícito de coordinación académica | Ninguno técnico; da respaldo institucional | Pendiente |
-| A2 | **Nombres y contenido de los módulos avanzados** ("Advanced I", "Advanced II · Executive") y correspondencia definitiva de los 6 módulos con el MCER | La IAS Knowledge Base indica que el mapeo definitivo está pendiente | Cambia textos del reporte y quizá umbrales | Pendiente |
-| A3 | **Ratificar los umbrales de ubicación** (27/37/47/57/66) mediante un panel de expertos (*standard setting*, p. ej. Bookmark) | Hoy siguen una regla práctica (60 % inferior de la banda consolida el nivel, 40 % superior avanza) | Puede mover candidatos limítrofes de módulo | Pendiente |
-| A4 | **Calibración empírica IRT** de los 72 ítems cuando cada uno tenga ≥ 200 respuestas | Las dificultades actuales son estimaciones de expertos | Mayor precisión; recalibra puntuaciones futuras | Pendiente (requiere datos) |
-| A5 | **Ampliar el banco** a ≥ 4 bloques por nivel y sección | Con 2 bloques por nivel la exposición de ítems es alta en grupos grandes | Mayor seguridad del examen | Pendiente |
-| A6 | **Audio grabado en estudio** para los 12 guiones de Listening | Hoy se usa la síntesis de voz del navegador; la calidad varía entre equipos y el texto viaja al navegador | Estandarización y seguridad. El reproductor ya admite `public/audio/{id}.mp3` | Pendiente |
-| A7 | **Doble calificación humana** de una muestra de Writing y Speaking para medir el acuerdo IA–docente | Respaldar el uso de la rúbrica asistida por IA | Define cuándo un resultado deja de ser provisional | Pendiente |
-| A8 | **Política de integridad**: qué hacer ante incidentes (p. ej. ≥ 3 cambios de pestaña o capturas). Hoy solo se registran y generan alertas; nunca penalizan automáticamente | Decisión académica y disciplinaria | Puede invalidar intentos o exigir repetición | Pendiente |
-| A9 | **Reintento de una tarea de Speaking tras recargar** la página. Hoy la tarea interrumpida vuelve a empezar y la reanudación queda registrada | Equilibrar la equidad ante fallos técnicos con el riesgo de uso indebido | Regla de administración | Pendiente |
-| A10 | **Regla de alerta del ELR**: caída de más de 8 puntos en una habilidad respecto a T0 o a la medición anterior | Propuesta para las alertas de rendimiento de INTERclassrooms | Define cuándo se notifica al docente | Pendiente |
+| # | Decisión | Implementación en v1.1.0 | Estado |
+|---|---|---|---|
+| A1 | Se validan los parámetros: tiempos 20/15/25 min, 2 reproducciones, 5 bloques, inicio en B1, enrutamiento 0.66/0.34. Speaking pasa a dos partes: lectura en voz alta y preguntas con tiempo fijo y corte automático | Speaking: Parte 1 (RA1–RA6, una oración por nivel A1→C2; preparación 5–7 s, lectura 12–16 s) y Parte 2 (S1–S3: 15/45, 25/75 y 30/90 s) | Aprobado · implementado |
+| A2 | Módulos avanzados: **ADV-1 Advanced Excellium** (B2 alto) → **ADV-2 Advanced Pro** (C1 inicial). La etapa avanzada concluye entre B2 alto y C1 bajo | `src/lib/placement.ts`; los ids no cambian | Aprobado · implementado |
+| A3 | Ratificar los cortes mediante un panel (Bookmark y Body of Work) | Protocolo en `docs/standard-setting/PROTOCOL.md` y kit con `npm run standard-setting`. Los cortes vigentes se mantienen hasta el acta del panel | Aprobado · kit listo, falta sesión del panel |
+| A4 | Calibración empírica IRT | `npm run calibrate`: p, punto-biserial y b̂ anclada con SE; señala deriva, n ≥ 30. Solo genera informes. Validado con datos sintéticos | Aprobado · listo, acumula datos |
+| A5 | Ampliar el banco a 4 bloques por nivel y sección | 24 bloques y 72 ítems por sección, 144 en total, con respuestas balanceadas | Aprobado · implementado |
+| A6 | Audio grabado en estudio para Listening | El reproductor ya admite `public/audio/{id}.mp3` | **Pendiente de confirmación** |
+| A7 | Doble calificación humana de una muestra de Writing y Speaking | — | **Pendiente de confirmación** |
+| A8 | Política de integridad. **Alta** (≥ 1 captura, devtools o impresión; ≥ 5 cambios de pestaña; ≥ 5 copiar/pegar; ≥ 3 reanudaciones): resultado en revisión hasta que la coordinación lo valide, pida repetirlo o lo anule. **Baja**: solo seguimiento. Nunca penaliza de forma automática | `src/lib/integrity.ts`, alerta `INTEGRITY_REVIEW`, formulario de adjudicación en el panel y campo `adjudication` | Aprobado · implementado |
+| A9 | Máximo 2 intentos por tarea de Speaking; una recarga consume el intento en curso | `SPEAKING_MAX_ATTEMPTS = 2`; `interrupted` queda registrado | Aprobado · implementado |
+| A10 | Alerta del ELR: caída de más de 8 puntos respecto a la medición anterior (`PERFORMANCE_DROP`) o a T0 (`BELOW_BASELINE`) | `src/lib/trends.ts`, `POST /api/measurements`, `GET /api/candidates/{id}/trend` | Aprobado · implementado |
+
+Writing se adapta al nivel: la banda (foundation ≤ 40, core 41–60, advanced ≥ 61) se asigna en el servidor según la media de Reading y Listening. La IA corrige con criterios acordes a esa banda, y foundation tiene un tope de B1.
 
 ## Cambios técnicos realizados que preservan las reglas académicas
 
