@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   const attemptId = String(form?.get("attemptId") ?? "");
   const taskId = String(form?.get("taskId") ?? "");
   if (!(file instanceof Blob) || file.size === 0 || file.size > 4_000_000) return NextResponse.json({ error: "invalid_file" }, { status: 400 });
-  if (!/^ipt_[a-z0-9]{6,20}$/.test(attemptId) || !/^S[1-3]$/.test(taskId)) return NextResponse.json({ error: "invalid_ids" }, { status: 400 });
+  if (!/^ipt_[a-z0-9]{6,20}$/.test(attemptId) || !/^(S[1-3]|RA[1-6])$/.test(taskId)) return NextResponse.json({ error: "invalid_ids" }, { status: 400 });
   const path = await saveAudio(attemptId, taskId, file);
   return NextResponse.json({ stored: Boolean(path), path });
 }

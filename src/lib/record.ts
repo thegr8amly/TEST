@@ -30,6 +30,8 @@ export interface SkillResult {
   assessment?: Assessment;
   model?: string;
   note?: string;
+  /** v1.1 additive evidence: writing task band; Part 1 read-aloud intelligibility (0–1). */
+  evidence?: { writingBand?: "foundation" | "core" | "advanced"; readAloudAccuracy?: number | null };
 }
 
 export interface EcosystemIds {
@@ -104,7 +106,7 @@ export interface BaselineRecord {
     readingRoute: string[];
     listeningRoute: string[];
     writing: { taskId: string; text: string; words: number }[];
-    speaking: { taskId: string; transcript: string; durationSec: number; asrConfidence: number | null; audioPath?: string }[];
+    speaking: { taskId: string; transcript: string; durationSec: number; asrConfidence: number | null; audioPath?: string; interrupted?: boolean }[];
   };
   persisted?: boolean;
 }

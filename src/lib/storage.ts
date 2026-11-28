@@ -45,7 +45,7 @@ export async function listResults(limit = 200): Promise<BaselineRecord[]> {
 }
 
 export async function saveAudio(attemptId: string, taskId: string, file: Blob): Promise<string | null> {
-  if (!storageEnabled() || !safe(attemptId) || !/^S[1-3]$/.test(taskId)) return null;
+  if (!storageEnabled() || !safe(attemptId) || !/^(S[1-3]|RA[1-6])$/.test(taskId)) return null;
   const ext = file.type.includes("mp4") ? "m4a" : file.type.includes("ogg") ? "ogg" : "webm";
   const path = `audio/${attemptId}/${taskId}.${ext}`;
   await put(path, file, { access: "private", contentType: file.type || "audio/webm", addRandomSuffix: false, allowOverwrite: true });
@@ -53,7 +53,7 @@ export async function saveAudio(attemptId: string, taskId: string, file: Blob): 
 }
 
 export async function getAudio(path: string) {
-  if (!storageEnabled() || !/^audio\/[a-z0-9_-]+\/[A-Z0-9]+\.(webm|ogg|m4a)$/i.test(path)) return null;
+  if (!storageEnabled() || !/^audio\/[a-z0-9_-]+\/(S[1-3]|RA[1-6])\.(webm|ogg|m4a)$/i.test(path)) return null;
   const r = await get(path, { access: "private" });
   return r && r.statusCode === 200 ? r : null;
 }

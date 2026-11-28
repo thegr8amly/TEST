@@ -63,23 +63,32 @@ for (const sec of ["Reading", "Listening"]) {
     await page.getByRole("button", { name: /Enviar bloque y continuar|Enviar sección/ }).click();
   }
 }
-// Writing
-await page.getByRole("button", { name: "Iniciar Writing" }).click();
-await page.locator("textarea").fill("Dear Ms. Pérez, I am sorry but I cannot attend the meeting on Tuesday because I have a medical appointment. Could we move it to Thursday morning? If not, a colleague can take notes for me. Please tell me what I should read before the meeting. Kind regards, Ana");
-await page.getByRole("tab", { name: /Tarea 2/ }).click();
-await page.locator("textarea").fill("In my opinion, artificial intelligence will change many jobs, although it will probably create new ones as well. For example, in the Dominican Republic some call centres already use chatbots for simple questions. However, companies still need people to supervise these systems, train them and solve complex problems. Moreover, small businesses can use AI tools to grow, which may create employment. On the other hand, workers without digital skills could be left behind, so governments and companies must invest in training. To sum up, AI is both a risk and an opportunity, and the result depends on how well we prepare people.");
+// Writing (tasks assigned by level)
+await page.getByRole("button", { name: "Iniciar Writing" }).click({ timeout: 30000 });
+const essay = "In my opinion, technology has changed the way we work and study, although not every change is positive. For example, in the Dominican Republic many companies now use online tools to communicate with clients, which saves time. However, people also need training, otherwise they cannot use these tools well. Moreover, working from home can be productive, but it can also make people feel isolated. To sum up, the benefits are real, but organisations must plan carefully and support their employees during the transition.";
+await page.locator("textarea").fill(essay);
+await page.getByRole("tab").nth(1).click();
+await page.locator("textarea").fill(essay + " " + essay);
 await shot(page, "07-writing");
 await page.getByRole("button", { name: "Enviar sección" }).click();
 await page.getByRole("button", { name: "Sí, enviar" }).click();
-// Speaking
+// Speaking — Part 1 (read aloud ×6) and Part 2 (timed ×3), auto-flow
 await page.getByRole("button", { name: "Iniciar Speaking" }).click();
+await page.getByRole("button", { name: "Comenzar Parte 1" }).click();
+for (let t = 0; t < 6; t++) {
+  const stop = page.getByRole("button", { name: /Terminé/ });
+  await stop.waitFor({ timeout: 20000 });
+  await page.waitForFunction(() => { const b = [...document.querySelectorAll("button")].find((x) => /Terminé/.test(x.textContent || "")); return b && !b.disabled; }, null, { timeout: 30000 });
+  if (t === 0) await shot(page, "08a-speaking-part1");
+  await stop.click();
+  await page.waitForTimeout(400);
+}
+await page.getByRole("button", { name: "Comenzar Parte 2" }).click({ timeout: 30000 });
 for (let t = 0; t < 3; t++) {
-  await page.getByRole("button", { name: "Empezar preparación" }).click();
-  await page.getByRole("button", { name: /grabar ahora/ }).click();
-  await page.waitForTimeout(8600);
-  if (t === 0) await shot(page, "08-speaking");
+  await page.waitForFunction(() => { const b = [...document.querySelectorAll("button")].find((x) => /Terminé/.test(x.textContent || "")); return b && !b.disabled; }, null, { timeout: 60000 });
+  if (t === 0) await shot(page, "08b-speaking-part2");
   await page.getByRole("button", { name: /Terminé/ }).click();
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(400);
 }
 // 7 · review
 await page.getByText("Confirma la entrega de tu evaluación").waitFor();

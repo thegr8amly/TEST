@@ -16,7 +16,8 @@ export type Stage =
 export const TIMED_STAGES: Stage[] = ["reading", "listening", "writing", "speaking"];
 
 export interface AnswerRec { testletId: string; questionId: string; choice: number | null; ms?: number }
-export interface SpeakingRec { taskId: string; transcript: string; durationSec: number; asrConfidence: number | null; audioPath?: string; audioUploaded?: boolean }
+export interface SpeakingRec { taskId: string; transcript: string; durationSec: number; asrConfidence: number | null; audioPath?: string; audioUploaded?: boolean; interrupted?: boolean }
+export interface WritingTaskPublic { id: string; title: string; targetLevel: string; prompt: string; bullets?: string[]; minWords: number; maxWords: number }
 export interface CandidateIn { fullName: string; email: string; phone?: string; studentId?: string; organization?: string; cohort?: string; purpose?: string }
 export interface InviteLink { org?: string; cohort?: string }
 
@@ -46,7 +47,11 @@ export interface TestState {
   blocks?: { reading: number; listening: number };
   timedOut?: Partial<Record<"reading" | "listening" | "writing", boolean>>;
   writing: Record<string, string>;
+  /** Writing tasks assigned by the server from the Reading/Listening level (v1.1). */
+  writingTasks?: WritingTaskPublic[];
   speaking: SpeakingRec[];
+  /** A9: recording starts per speaking item (max 2). */
+  speakingAttempts?: Record<string, number>;
   deadlines: Partial<Record<"reading" | "listening" | "writing", number>>;
   integrity: Integrity;
   plays: Record<string, number>;

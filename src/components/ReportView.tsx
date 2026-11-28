@@ -18,6 +18,7 @@ const STATUS: Record<string, { t: string; c: string; icon: string }> = {
   provisional: { t: "Provisional", c: "text-[#7a4d00] bg-gold-100", icon: "◐" },
   pending_review: { t: "Revisión docente", c: "text-[#9b1c26] bg-sdg-red/10", icon: "!" },
 };
+const BAND_ES: Record<string, string> = { foundation: "básico (A1–A2)", core: "intermedio (B1–B2)", advanced: "avanzado (C1–C2)" };
 const HATCH = "repeating-linear-gradient(135deg, #132544 0 4px, #5b6b8a 4px 7px)";
 
 /** Position (%) of a score on the 0–100 scale. Bands are uneven (0–20, 21–30 … 71–100). */
@@ -171,7 +172,11 @@ export function ReportView({ rec, evidence }: { rec: PublicRecord; evidence?: Ba
           </div>
           <div className="grid grid-cols-[110px_1fr] gap-x-4 sm:grid-cols-[130px_1fr_150px]"><span /><BandAxis /></div>
           <ul className="mt-4 grid gap-1 text-xs text-slate-600 sm:grid-cols-2">
-            {SKILLS.map(({ k, en }) => <li key={k}><strong className="text-navy">{en}:</strong> {METHOD[rec.skills[k].method]}{rec.skills[k].note ? ` — ${rec.skills[k].note}` : ""}</li>)}
+            {SKILLS.map(({ k, en }) => {
+              const ev = rec.skills[k].evidence;
+              const extra = k === "writing" && ev?.writingBand ? ` · tareas de nivel ${BAND_ES[ev.writingBand]}` : k === "speaking" && ev?.readAloudAccuracy != null ? ` · lectura en voz alta: ${Math.round(ev.readAloudAccuracy * 100)} % de inteligibilidad (indicativo)` : "";
+              return <li key={k}><strong className="text-navy">{en}:</strong> {METHOD[rec.skills[k].method]}{extra}{rec.skills[k].note ? ` — ${rec.skills[k].note}` : ""}</li>;
+            })}
           </ul>
         </section>
 
@@ -328,7 +333,7 @@ function AdminEvidence({ rec }: { rec: BaselineRecord }) {
       ))}
       {rec.responses.speaking.map((s) => (
         <div key={s.taskId}>
-          <h3 className="font-display text-sm font-bold text-navy">Speaking {s.taskId} · {s.durationSec}s · ASR {s.asrConfidence?.toFixed(2) ?? "n/d"}</h3>
+          <h3 className="font-display text-sm font-bold text-navy">Speaking {s.taskId.startsWith("RA") ? `Parte 1 · ${s.taskId}` : `Parte 2 · ${s.taskId}`} · {s.durationSec}s · ASR {s.asrConfidence?.toFixed(2) ?? "n/d"}{s.interrupted ? " · interrumpido" : ""}</h3>
           {s.audioPath && <audio controls preload="none" className="mt-2 w-full" src={`/api/admin/audio?path=${encodeURIComponent(s.audioPath)}`} />}
           <p className="mt-2 rounded-lg bg-mist p-4 text-sm italic text-slate-800">{s.transcript || "(sin transcripción)"}</p>
         </div>
