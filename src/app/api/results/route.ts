@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { scoreSpeaking, scoreWriting } from "@/lib/ai-scoring";
 import { ALL_WRITING_TASKS, WRITING_SETS } from "@/lib/bank/productive";
+import { evaluateIntegrity } from "@/lib/integrity";
 import { scoreReadAloud } from "@/lib/read-aloud";
 import { objectiveBand } from "@/lib/writing-band";
 import { scoreToCefr } from "@/lib/cefr";
@@ -100,6 +101,11 @@ export async function POST(req: Request) {
     integrity: b.integrity,
   });
   const counted = keys.filter((k) => skills[k].score !== null);
+  const integrityEval = evaluateIntegrity(b.integrity);
+  if (integrityEval.level === "high") {
+    placement.alerts.push({ code: "INTEGRITY_REVIEW", severity: "critical", message: `Resultado sujeto a validación de integridad: ${integrityEval.reasons.join("; ")}.` });
+    placement.reviewRequired = true;
+  }
   const completedAt = new Date();
   const started = new Date(b.startedAt);
 
@@ -137,6 +143,7 @@ export async function POST(req: Request) {
     },
     elr: { measurement: "T0", baselineCefr: scoreToCefr(placement.index), skills: scores, alerts: placement.alerts },
     integrity: b.integrity,
+    adjudication: { level: integrityEval.level, reasons: integrityEval.reasons, decision: integrityEval.level === "high" ? "pending" : "clear" },
     responses: {
       reading: reading.items,
       listening: listening.items,

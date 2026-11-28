@@ -57,7 +57,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
           <label className="text-xs font-semibold text-slate-600">Cohorte<select name="cohort" defaultValue={sp.cohort ?? ""} className={`${sel} mt-1 block`}><option value="">Todas</option>{cohorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           <label className="text-xs font-semibold text-slate-600">Período<select name="period" defaultValue={sp.period ?? ""} className={`${sel} mt-1 block`}><option value="">Todos</option>{periods.map((p) => <option key={p}>{p}</option>)}</select></label>
           <label className="text-xs font-semibold text-slate-600">Nivel<select name="level" defaultValue={sp.level ?? ""} className={`${sel} mt-1 block`}><option value="">Todos</option>{CEFR_LEVELS.map((l) => <option key={l}>{l}</option>)}</select></label>
-          <label className="text-xs font-semibold text-slate-600">Estado<select name="status" defaultValue={sp.status ?? ""} className={`${sel} mt-1 block`}><option value="">Todos</option><option value="review">Requiere revisión</option><option value="ok">Sin alertas</option></select></label>
+          <label className="text-xs font-semibold text-slate-600">Estado<select name="status" defaultValue={sp.status ?? ""} className={`${sel} mt-1 block`}><option value="">Todos</option><option value="review">Requiere revisión</option><option value="integrity">Integridad pendiente</option><option value="ok">Sin alertas</option></select></label>
           <button className="rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white">Aplicar</button>
           <Link href="/admin" className="px-2 py-2 text-sm font-semibold text-royal hover:underline">Limpiar</Link>
         </form>
@@ -98,7 +98,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
                   <td className="px-4 py-3"><span className="font-display font-extrabold text-navy">{r.overall.score}</span> <span className="rounded px-1.5 py-0.5 text-[11px] font-bold text-white" style={{ background: cefrColorStatic(r.overall.cefr) }}>{r.overall.cefr}</span></td>
                   {(["reading", "listening", "writing", "speaking"] as const).map((s) => <td key={s} className="px-4 py-3 tabular-nums text-slate-700">{r.skills[s].score ?? "—"}{r.skills[s].status !== "scored" && <span className="ml-0.5 text-sdg-orange" title={r.skills[s].status}>*</span>}</td>)}
                   <td className="px-4 py-3 text-xs font-semibold text-navy">{r.placement.moduleName}</td>
-                  <td className="px-4 py-3">{r.placement.reviewRequired ? <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-[#7a4d00]">Revisar</span> : <span className="rounded-full bg-sdg-green/10 px-2 py-0.5 text-[11px] font-bold text-[#2c6e22]">OK</span>}</td>
+                  <td className="px-4 py-3">
+                    {r.adjudication?.decision === "pending" ? <span className="rounded-full bg-sdg-red/10 px-2 py-0.5 text-[11px] font-bold text-[#9b1c26]">Integridad: validar</span>
+                      : r.adjudication?.decision === "retake" || r.adjudication?.decision === "invalidated" ? <span className="rounded-full bg-sdg-red/10 px-2 py-0.5 text-[11px] font-bold text-[#9b1c26]">{r.adjudication.decision === "retake" ? "Repetir" : "Anulado"}</span>
+                      : r.placement.reviewRequired ? <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-[#7a4d00]">Revisar</span>
+                      : <span className="rounded-full bg-sdg-green/10 px-2 py-0.5 text-[11px] font-bold text-[#2c6e22]">OK</span>}
+                  </td>
                   <td className="px-4 py-3"><Link className="text-xs font-semibold text-royal hover:underline" href={`/report/${r.id}`}>Ver</Link></td>
                 </tr>
               ))}
