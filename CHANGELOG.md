@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0] — 2026-11-28 · decisiones académicas A1–A5, A8–A10
+
+`ASSESSMENT_VERSION` = **1.1.0**. Los cambios son aditivos: los registros v1.0 siguen siendo válidos.
+
+- **Módulos avanzados:** ADV-1 *Advanced Excellium* (B2 alto) → ADV-2 *Advanced Pro* (C1 inicial).
+- **Banco:** 4 bloques por nivel y sección (144 ítems), con respuestas balanceadas.
+- **Speaking en dos partes:** Parte 1, lectura en voz alta de 6 oraciones (A1→C2) con grabación automática; Parte 2, tres preguntas con tiempo fijo y corte automático. La inteligibilidad de la Parte 1 se mide por alineación de palabras. La puntuación combina 0.75 de la Parte 2 y 0.25 de la Parte 1.
+- **Writing adaptativo:** la banda de tareas (foundation, core o advanced) se elige en el servidor según Reading y Listening. La IA corrige con criterios de esa banda; foundation tiene un tope de B1.
+- **Integridad (A8):** niveles alto y bajo, resultado en revisión y adjudicación en el panel (validar, repetir o anular). El reporte público solo muestra el estado.
+- **Reintento de Speaking (A9):** máximo 2 intentos por tarea.
+- **Tendencias del ELR (A10):** alertas `PERFORMANCE_DROP` y `BELOW_BASELINE` (caída de más de 8 puntos), `POST /api/measurements` y `GET /api/candidates/{id}/trend`.
+- **Standard-setting (A3) y calibración (A4):** protocolo, cuadernillos ordenados (`npm run standard-setting`) e informe de calibración (`npm run calibrate`).
+- Pendientes de confirmación: A6 (audio de estudio) y A7 (doble calificación humana).
+
 ## [Unreleased] — `claude/inter-institutional-refinement`
 
 Assessment version stays at **1.0.0**: no academic parameter has changed (see `docs/PENDING-ACADEMIC-APPROVAL.md`).

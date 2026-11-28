@@ -10,7 +10,7 @@ const SKILLS = [
   { key: "Reading", es: "Comprensión lectora", min: "20 min", color: "#0a79b8", desc: "Correos, artículos e informes. La dificultad se ajusta a cada respuesta, de A1 a C2.", icon: "M4 5a2 2 0 012-2h9l5 5v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5z M14 3v5h5 M8 13h8 M8 17h5" },
   { key: "Listening", es: "Comprensión auditiva", min: "15 min", color: "#138a6b", desc: "Llamadas, reuniones y conferencias. Cada audio se escucha como máximo dos veces.", icon: "M3 14v-2a9 9 0 0118 0v2 M3 14a2 2 0 012-2h1v7H5a2 2 0 01-2-2v-3z M21 14a2 2 0 00-2-2h-1v7h1a2 2 0 002-2v-3z" },
   { key: "Writing", es: "Expresión escrita", min: "25 min", color: "#b45309", desc: "Un correo profesional y un ensayo de opinión, evaluados con rúbrica alineada al MCER.", icon: "M12 20h9 M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z" },
-  { key: "Speaking", es: "Expresión oral", min: "≈ 6 min", color: "#b4325a", desc: "Tres respuestas grabadas: presentación, narración y argumentación.", icon: "M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3z M19 10v2a7 7 0 01-14 0v-2 M12 19v3" },
+  { key: "Speaking", es: "Expresión oral", min: "≈ 8 min", color: "#b4325a", desc: "Dos partes: lectura de oraciones en voz alta y respuestas grabadas con tiempo fijo.", icon: "M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3z M19 10v2a7 7 0 01-14 0v-2 M12 19v3" },
 ];
 
 const STEPS = [
@@ -20,7 +20,7 @@ const STEPS = [
   { t: "Perfil y ubicación", d: "Nivel por habilidad, módulo INTER recomendado y línea base T0." },
 ];
 
-const REQS = ["Computadora con Google Chrome o Microsoft Edge", "Audífonos y micrófono", "Un lugar tranquilo y unos 60 minutos", "Pantalla completa, sin cambiar de pestaña"];
+const REQS = ["Computadora con Google Chrome o Microsoft Edge", "Audífonos y micrófono", "Un lugar tranquilo y unos 70 minutos", "Pantalla completa, sin cambiar de pestaña"];
 
 const TRUST = [
   { t: "Alineado al MCER", d: "Descriptores del Marco Común Europeo de Referencia para las Lenguas." },
@@ -63,7 +63,7 @@ export default function Home() {
                   Comenzar evaluación
                   <svg className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden><path d="M5 12h14M13 5l7 7-7 7" /></svg>
                 </Link>
-                <span className="text-sm text-white/80">≈ 60 minutos · Resultado al finalizar</span>
+                <span className="text-sm text-white/80">≈ 70 minutos · Resultado al finalizar</span>
               </div>
               <p className="mt-5 flex items-center gap-2 text-sm text-white/80">
                 <svg className="h-4 w-4 shrink-0 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden><path d="M9 12l2 2 4-4m5.6-4.4A11.9 11.9 0 0112 2.9 11.9 11.9 0 013.4 5.6 12 12 0 0012 21.1a12 12 0 008.6-15.5z" /></svg>
