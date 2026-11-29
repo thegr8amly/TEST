@@ -1,6 +1,6 @@
 /**
  * End-to-end check of the full candidate journey (10 steps) with a fake microphone.
- * Usage:  BASE=http://localhost:3000 node tests/e2e/candidate-flow.cjs [screenshotDir]
+ * Usage:  BASE=http://localhost:3000 [DEVICE="iPhone 14 Pro"] node tests/e2e/candidate-flow.cjs [screenshotDir]
  * Requires Playwright with Chromium (preinstalled in CI images / `npx playwright install chromium`).
  */
 const { chromium } = require("playwright");
@@ -12,7 +12,10 @@ let page; const fail = async (m) => { console.error("FAIL:", m); if (OUT && page
 
 (async () => {
 const browser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
-const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, permissions: ["microphone"] });
+// DEVICE="iPhone 14 Pro" runs the same journey on an emulated phone.
+const { devices } = require("playwright");
+const DEVICE = process.env.DEVICE;
+const ctx = await browser.newContext({ ...(DEVICE ? { ...devices[DEVICE], deviceScaleFactor: 1 } : { viewport: { width: 1366, height: 900 } }), permissions: ["microphone"] });
 page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));

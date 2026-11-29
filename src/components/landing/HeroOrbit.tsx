@@ -48,14 +48,3 @@ export function HeroOrbit() {
   );
 }
 
-/** Mobile/tablet: the emblem sits beside the hero text instead of below the fold. */
-export function HeroEmblemCompact() {
-  return (
-    <div aria-hidden className="relative h-[76px] w-[76px] shrink-0 sm:h-[88px] sm:w-[88px] lg:hidden">
-      <div className="absolute inset-0 rounded-full border border-dashed border-gold/40 motion-safe:animate-orbit" />
-      <div className="absolute inset-[9%]">
-        <Image src="/brand/inter-emblem.png" alt="" fill sizes="88px" className="object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.35)] motion-safe:animate-spin-slow" priority />
-      </div>
-    </div>
-  );
-}

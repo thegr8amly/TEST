@@ -144,3 +144,23 @@ body {
   .shadow-xl, .shadow-2xl, .shadow-lg { box-shadow: none !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ── Section transitions (landing): icons animate in when their block is revealed ── */
+.reveal .icon-pop { opacity: 0; transform: scale(0.55) rotate(-14deg); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); transition-delay: calc(var(--d, 0ms) + 180ms); }
+.reveal.in .icon-pop { opacity: 1; transform: none; }
+.reveal .check-draw path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 0.55s ease-out; transition-delay: calc(var(--d, 0ms) + 250ms); }
+.reveal.in .check-draw path { stroke-dashoffset: 0; }
+.reveal .step-dot { transform: scale(0.4); opacity: 0; transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s ease; transition-delay: calc(var(--d, 0ms) + 120ms); }
+.reveal.in .step-dot { transform: none; opacity: 1; }
+.reveal .eyebrow-line { transform: scaleX(0); transform-origin: left; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s; }
+.reveal.in .eyebrow-line { transform: scaleX(1); }
+.chip-in { animation: chip-in 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes chip-in { from { opacity: 0; transform: translateY(8px) scale(0.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal .icon-pop, .reveal .step-dot, .reveal .eyebrow-line { opacity: 1; transform: none; transition: none; }
+  .reveal .check-draw path { stroke-dashoffset: 0; transition: none; }
+}
+@media (scripting: none) {
+  .reveal .icon-pop, .reveal .step-dot, .reveal .eyebrow-line { opacity: 1; transform: none; }
+  .reveal .check-draw path { stroke-dashoffset: 0; }
+}

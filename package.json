@@ -15,7 +15,8 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "og": "tsx scripts/og/render.tsx",
     "calibrate": "tsx --conditions=react-server scripts/calibrate.ts",
-    "standard-setting": "tsx --conditions=react-server scripts/standard-setting.ts"
+    "standard-setting": "tsx --conditions=react-server scripts/standard-setting.ts",
+    "test:e2e:mobile": "DEVICE=\"iPhone 14 Pro\" node tests/e2e/candidate-flow.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
