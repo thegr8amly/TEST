@@ -8,6 +8,10 @@ const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat
 const SITE_DESCRIPTION =
   "Evaluación de inglés adaptativa y alineada al MCER: Reading, Listening, Writing y Speaking. Obtén tu perfil lingüístico y el módulo INTER recomendado.";
 
+/** Link previews (WhatsApp, iMessage, LinkedIn…) show ~2 lines: keep it short and benefit-first. */
+const SHARE_TITLE = "INTER Placement Test · Tu nivel real de inglés";
+const SHARE_DESCRIPTION = "Reading, Listening, Writing y Speaking en una sola evaluación. Conoce tu nivel MCER y tu módulo INTER recomendado.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   title: { default: "INTER Placement Test · Descubre tu nivel real de inglés", template: "%s · INTER Placement Test" },
@@ -19,10 +23,10 @@ export const metadata: Metadata = {
     locale: "es_DO",
     url: "/",
     siteName: "INTER · Instituto Interamericano de Lenguas",
-    title: "INTER Placement Test · Descubre tu nivel real de inglés",
-    description: SITE_DESCRIPTION,
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
   },
-  twitter: { card: "summary_large_image", title: "INTER Placement Test · Descubre tu nivel real de inglés", description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image", title: SHARE_TITLE, description: SHARE_DESCRIPTION },
 };
 export const viewport: Viewport = { themeColor: "#132544" };
 

@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "INTER Placement Test — Descubre tu nivel real de inglés en cuatro habilidades";
+export const alt = "INTER Placement Test — Descubre tu nivel real de inglés en Reading, Listening, Writing y Speaking";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -27,39 +27,23 @@ export default async function renderCard() {
   ]);
   const src = (b: Buffer, t: string) => `data:${t};base64,${b.toString("base64")}`;
 
+  // Center-safe layout: WhatsApp's compose box and many chat apps show a small *square* crop from the
+  // centre of the card, so the brand and the title sit inside the central 630×630 area.
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#132544", fontFamily: "Inter" }}>
-        <img src={src(photo, "image/jpeg")} width={640} height={630} style={{ position: "absolute", right: 0, top: 0 }} alt="" />
-        <div style={{ position: "absolute", right: 0, top: 0, width: 640, height: 630, display: "flex", backgroundImage: "linear-gradient(90deg, #132544 0%, rgba(19,37,68,0.85) 18%, rgba(19,37,68,0.35) 45%, rgba(19,37,68,0.15) 75%, rgba(19,37,68,0.3) 100%)" }} />
-        <div style={{ position: "absolute", left: 0, top: 0, width: 600, height: 630, display: "flex", background: "#132544" }} />
+        <img src={src(photo, "image/jpeg")} width={640} height={630} style={{ position: "absolute", right: -40, top: 0, opacity: 0.55 }} alt="" />
+        <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex", backgroundImage: "linear-gradient(90deg, #132544 0%, #132544 45%, rgba(19,37,68,0.82) 70%, rgba(19,37,68,0.55) 100%)" }} />
+        <img src={src(emblem, "image/png")} width={560} height={560} style={{ position: "absolute", left: -250, top: 35, opacity: 0.07 }} alt="" />
 
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", padding: "56px 64px 0 64px", width: 760 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <img src={src(emblem, "image/png")} width={58} height={58} alt="" />
-            <img src={src(wordmark, "image/png")} width={180} height={48} alt="" />
-          </div>
-
-          <div style={{ display: "flex", marginTop: 46 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, border: "2px solid rgba(250,172,38,0.6)", borderRadius: 999, padding: "7px 18px", color: "#faac26", fontFamily: "Montserrat", fontWeight: 700, fontSize: 18, letterSpacing: 3 }}>
-              <div style={{ width: 8, height: 8, borderRadius: 8, background: "#faac26" }} />
-              INTER PLACEMENT TEST
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", marginTop: 22, fontFamily: "Montserrat", fontWeight: 800, fontSize: 62, lineHeight: 1.06, letterSpacing: -1.5, color: "#ffffff" }}>
-            <span>Descubre tu nivel</span>
-            <span>real de inglés.</span>
-            <span style={{ color: "#faac26" }}>Cuatro habilidades.</span>
-          </div>
-
-          <div style={{ display: "flex", marginTop: 20, fontSize: 25, color: "rgba(255,255,255,0.86)" }}>
-            Evaluación adaptativa alineada al MCER
-          </div>
-
-          <div style={{ display: "flex", gap: 10, marginTop: 28 }}>
+        <div style={{ position: "relative", width: "100%", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 58 }}>
+          <img src={src(emblem, "image/png")} width={150} height={150} alt="" />
+          <img src={src(wordmark, "image/png")} width={270} height={72} style={{ marginTop: 20 }} alt="" />
+          <div style={{ display: "flex", marginTop: 14, fontFamily: "Montserrat", fontWeight: 800, fontSize: 64, letterSpacing: -1.5, color: "#ffffff" }}>Placement Test</div>
+          <div style={{ display: "flex", marginTop: 6, fontFamily: "Montserrat", fontWeight: 700, fontSize: 32, color: "#faac26" }}>Descubre tu nivel real de inglés</div>
+          <div style={{ display: "flex", gap: 10, marginTop: 30 }}>
             {SKILLS.map((s) => (
-              <div key={s} style={{ display: "flex", padding: "8px 16px", borderRadius: 10, border: "1.5px solid rgba(255,255,255,0.28)", color: "#ffffff", fontWeight: 600, fontSize: 20 }}>{s}</div>
+              <div key={s} style={{ display: "flex", padding: "7px 16px", borderRadius: 10, border: "1.5px solid rgba(255,255,255,0.3)", color: "#ffffff", fontWeight: 600, fontSize: 20 }}>{s}</div>
             ))}
           </div>
         </div>
