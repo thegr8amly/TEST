@@ -43,7 +43,7 @@ export default function Home() {
           <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0f1d36_0%,rgba(19,37,68,0.94)_32%,rgba(19,37,68,0.5)_54%,rgba(19,37,68,0.62)_68%,rgba(19,37,68,0.9)_86%,#0f1d36_100%)]" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(15,29,54,0.7)_0%,transparent_24%,transparent_72%,#0f1d36_100%)]" />
 
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-6 lg:px-8 lg:pb-16 lg:pt-32">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-6 lg:px-8 lg:pb-16 lg:pt-32">
             <div>
               <div className="flex items-center gap-4">
                 <HeroEmblemCompact />
@@ -75,7 +75,7 @@ export default function Home() {
                 <svg className="h-4 w-4 shrink-0 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden><path d="M9 12l2 2 4-4m5.6-4.4A11.9 11.9 0 0112 2.9 11.9 11.9 0 013.4 5.6 12 12 0 0012 21.1a12 12 0 008.6-15.5z" /></svg>
                 Evaluación individual · Alineada al MCER · Resultados confidenciales
               </p>
-              <dl className="mt-9 grid max-w-xl grid-cols-3 divide-x divide-white/15 border-y border-white/15">
+              <dl className="mt-7 grid sm:mt-9 max-w-xl grid-cols-3 divide-x divide-white/15 border-y border-white/15">
                 {[["Pre-A1–C2", "Rango medido"], ["4", "Habilidades"], ["T0", "Punto de partida"]].map(([v, l]) => (
                   <div key={l} className="px-4 py-4 first:pl-0">
                     <dt className="sr-only">{l}</dt>
@@ -92,38 +92,38 @@ export default function Home() {
 
         {/* ── TRUST ──────────────────────────────────────── */}
         <section aria-label="Garantías de la evaluación" className="border-b border-line bg-white">
-          <ul className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8 lg:grid-cols-4 lg:px-8">
             {TRUST.map((t) => (
-              <li key={t.t} className="flex gap-3">
-                <svg className="mt-0.5 h-5 w-5 shrink-0 text-royal" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden><path d="M5 13l4 4L19 7" /></svg>
-                <div><div className="font-display text-sm font-bold text-navy">{t.t}</div><div className="mt-0.5 text-sm leading-snug text-slate-600">{t.d}</div></div>
+              <li key={t.t} className="flex gap-2 sm:gap-3">
+                <svg className="mt-0.5 h-4 w-4 shrink-0 text-royal sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden><path d="M5 13l4 4L19 7" /></svg>
+                <div><div className="font-display text-[13px] font-bold leading-tight text-navy sm:text-sm">{t.t}</div><div className="mt-1 text-xs leading-snug text-slate-600 sm:text-sm">{t.d}</div></div>
               </li>
             ))}
           </ul>
         </section>
 
         {/* ── SKILLS ─────────────────────────────────────── */}
-        <section id="habilidades" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <Reveal className="grid gap-4 md:grid-cols-[1fr_1fr] md:items-end">
+        <section id="habilidades" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+          <Reveal className="grid gap-2 sm:gap-4 md:grid-cols-[1fr_1fr] md:items-end">
             <div>
               <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-royal">Qué evaluamos</p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">Cuatro habilidades, un perfil</h2>
+              <h2 className="mt-1.5 font-display text-[1.65rem] font-extrabold leading-tight tracking-tight text-navy sm:mt-2 sm:text-4xl">Cuatro habilidades, un perfil</h2>
             </div>
-            <p className="text-[15px] leading-relaxed text-slate-600 md:justify-self-end md:text-right">Cada habilidad recibe una puntuación de 0 a 100 y un nivel MCER. Juntas forman tu perfil lingüístico y la base de tu ubicación.</p>
+            <p className="text-sm leading-relaxed text-slate-600 sm:text-[15px] md:justify-self-end md:text-right">Cada habilidad recibe una puntuación de 0 a 100 y un nivel MCER. Juntas forman tu perfil lingüístico y la base de tu ubicación.</p>
           </Reveal>
-          <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:mt-10 lg:grid-cols-4">
             {SKILLS.map((s, i) => (
               <Reveal key={s.key} delay={i * 80} as="article" className="bg-white">
-                <div className="h-full p-6 transition-colors duration-200 hover:bg-mist">
+                <div className="h-full p-4 transition-colors duration-200 hover:bg-mist sm:p-6">
                   <div className="flex items-center justify-between">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ background: `${s.color}14`, color: s.color }}>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg sm:h-10 sm:w-10" style={{ background: `${s.color}14`, color: s.color }}>
                       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={s.icon} /></svg>
                     </span>
-                    <span className="text-sm tabular-nums text-slate-600">{s.min}</span>
+                    <span className="text-xs tabular-nums text-slate-600 sm:text-sm">{s.min}</span>
                   </div>
-                  <h3 className="mt-4 font-display text-lg font-bold text-navy">{s.key}</h3>
-                  <p className="text-sm font-medium text-slate-600">{s.es}</p>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-700">{s.desc}</p>
+                  <h3 className="mt-3 font-display text-base font-bold text-navy sm:mt-4 sm:text-lg">{s.key}</h3>
+                  <p className="text-xs font-medium text-slate-600 sm:text-sm">{s.es}</p>
+                  <p className="mt-2 text-[13px] leading-snug text-slate-700 sm:mt-2.5 sm:text-sm sm:leading-relaxed">{s.desc}</p>
                 </div>
               </Reveal>
             ))}
@@ -131,19 +131,19 @@ export default function Home() {
         </section>
 
         {/* ── PROCESS ────────────────────────────────────── */}
-        <section id="proceso" className="scroll-mt-20 border-y border-line bg-white py-16 lg:py-20">
-          <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
+        <section id="proceso" className="scroll-mt-20 border-y border-line bg-white py-10 sm:py-16 lg:py-20">
+          <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:gap-10 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
             <Reveal>
               <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-royal">Cómo funciona</p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">Del registro a tu ubicación</h2>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-slate-600">Tu resultado se convierte en la línea base (T0) del <strong className="font-semibold text-navy">Executive Learning Report</strong>. Desde allí, INTERclassrooms traza tu curva de aprendizaje a lo largo del programa.</p>
+              <h2 className="mt-1.5 font-display text-[1.65rem] font-extrabold leading-tight tracking-tight text-navy sm:mt-2 sm:text-4xl">Del registro a tu ubicación</h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-[15px]">Tu resultado se convierte en la línea base (T0) del <strong className="font-semibold text-navy">Executive Learning Report</strong>. Desde allí, INTERclassrooms traza tu curva de aprendizaje a lo largo del programa.</p>
             </Reveal>
-            <ol className="relative border-l border-line pl-8">
+            <ol className="relative ml-3.5 border-l border-line pl-8 sm:ml-0">
               {STEPS.map((s, i) => (
-                <Reveal key={s.t} as="li" delay={i * 90} className="relative pb-7 last:pb-0">
+                <Reveal key={s.t} as="li" delay={i * 90} className="relative pb-4 last:pb-0 sm:pb-7">
                   <span className="absolute -left-[45px] flex h-7 w-7 items-center justify-center rounded-full bg-navy font-display text-xs font-bold text-white ring-4 ring-white">{i + 1}</span>
                   <h3 className="font-display text-base font-bold text-navy">{s.t}</h3>
-                  <p className="mt-1 text-[15px] text-slate-600">{s.d}</p>
+                  <p className="mt-0.5 text-sm leading-snug text-slate-600 sm:mt-1 sm:text-[15px]">{s.d}</p>
                 </Reveal>
               ))}
             </ol>
@@ -151,24 +151,24 @@ export default function Home() {
         </section>
 
         {/* ── SCALE ──────────────────────────────────────── */}
-        <section id="escala" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-16 sm:px-6 lg:py-20">
+        <section id="escala" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
           <Reveal className="text-center">
             <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-royal">Escala INTER · MCER</p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">De 0 a 100, de Pre-A1 a C2</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-[15px] text-slate-600">Cada rango de puntuación corresponde a un nivel del Marco Común Europeo de Referencia.</p>
+            <h2 className="mt-1.5 font-display text-[1.65rem] font-extrabold leading-tight tracking-tight text-navy sm:mt-2 sm:text-4xl">De 0 a 100, de Pre-A1 a C2</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-600 sm:mt-3 sm:text-[15px]">Cada rango de puntuación corresponde a un nivel del Marco Común Europeo de Referencia.</p>
           </Reveal>
-          <Reveal delay={120} className="mt-8"><CefrScale /></Reveal>
-          <p className="mx-auto mt-5 max-w-2xl text-center text-sm text-slate-600">Evaluación diagnóstica interna de INTER, alineada conceptualmente al MCER. No constituye una certificación oficial.</p>
+          <Reveal delay={120} className="mt-5 sm:mt-8"><CefrScale /></Reveal>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-xs text-slate-600 sm:mt-5 sm:text-sm">Evaluación diagnóstica interna de INTER, alineada conceptualmente al MCER. No constituye una certificación oficial.</p>
         </section>
 
         {/* ── REQUIREMENTS + CTA ─────────────────────────── */}
-        <section id="requisitos" className="scroll-mt-20 px-4 pb-16 sm:px-6 lg:px-8 lg:pb-20">
-          <Reveal className="mx-auto grid max-w-7xl items-center gap-8 rounded-2xl bg-navy px-6 py-10 text-white sm:px-10 lg:grid-cols-[1fr_auto]">
+        <section id="requisitos" className="scroll-mt-20 px-4 pb-10 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20">
+          <Reveal className="mx-auto grid max-w-7xl items-center gap-6 rounded-2xl bg-navy px-5 py-7 text-white sm:gap-8 sm:px-10 sm:py-10 lg:grid-cols-[1fr_auto]">
             <div>
               <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Antes de empezar</h2>
-              <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+              <ul className="mt-4 grid gap-x-8 gap-y-2.5 sm:mt-5 sm:grid-cols-2 sm:gap-y-3">
                 {REQS.map((r) => (
-                  <li key={r} className="flex items-center gap-3 text-[15px] text-white/90">
+                  <li key={r} className="flex items-center gap-3 text-sm text-white/90 sm:text-[15px]">
                     <svg className="h-5 w-5 shrink-0 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden><path d="M5 13l4 4L19 7" /></svg>
                     {r}
                   </li>
@@ -185,7 +185,7 @@ export default function Home() {
       <footer className="border-t border-line bg-white">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-slate-600 sm:flex-row sm:px-6 lg:px-8">
           <BrandLockup />
-          <p>© {new Date().getFullYear()} Instituto Interamericano de Lenguas · República Dominicana</p>
+          <p className="text-center sm:text-left">© {new Date().getFullYear()} Instituto Interamericano de Lenguas · República Dominicana</p>
         </div>
       </footer>
     </>
