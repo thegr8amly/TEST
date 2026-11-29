@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BrandLockup } from "@/components/Brand";
 import { CefrScale } from "@/components/CefrScale";
-import { HeroOrbit } from "@/components/landing/HeroOrbit";
+import { HeroEmblemCompact, HeroOrbit } from "@/components/landing/HeroOrbit";
 import { Navbar } from "@/components/landing/Navbar";
 import { Reveal } from "@/components/Reveal";
 
@@ -43,11 +43,17 @@ export default function Home() {
           <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0f1d36_0%,rgba(19,37,68,0.94)_32%,rgba(19,37,68,0.5)_54%,rgba(19,37,68,0.62)_68%,rgba(19,37,68,0.9)_86%,#0f1d36_100%)]" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(15,29,54,0.7)_0%,transparent_24%,transparent_72%,#0f1d36_100%)]" />
 
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-28 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-6 lg:px-8 lg:pb-16 lg:pt-32">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-6 lg:px-8 lg:pb-16 lg:pt-32">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-gold/50 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-gold">
-                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-gold" />INTER Placement Test
-              </p>
+              <div className="flex items-center gap-4">
+                <HeroEmblemCompact />
+                <div className="min-w-0">
+                  <p className="inline-flex items-center gap-2 rounded-full border border-gold/50 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                    <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-gold" />INTER Placement Test
+                  </p>
+                  <p className="mt-2 text-[13px] font-medium leading-snug text-white/80 lg:hidden">Reading · Listening · Writing · Speaking</p>
+                </div>
+              </div>
               <h1 className="mt-5 font-display text-[2.1rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.8rem] lg:text-[2.6rem] xl:text-[3.1rem]">
                 Descubre tu nivel real de inglés.
                 <br />
@@ -79,7 +85,7 @@ export default function Home() {
                 ))}
               </dl>
             </div>
-            <HeroOrbit />
+            <div className="hidden lg:block"><HeroOrbit /></div>
           </div>
           <div aria-hidden className="sdg-bar h-1 w-full" />
         </section>
