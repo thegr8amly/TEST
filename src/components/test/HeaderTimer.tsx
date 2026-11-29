@@ -27,14 +27,14 @@ export function HeaderTimer({ deadline, totalMs, label }: { deadline: number; to
 
   return (
     <>
-      <div role="timer" aria-label={`Tiempo restante de ${label}: ${mm} minutos ${ss} segundos`} className={`flex items-center gap-3 rounded-xl border py-1 pl-1 pr-4 transition-colors duration-500 ${state === "crit" ? "border-sdg-red/40 bg-sdg-red/5" : state === "warn" ? "border-sdg-orange/40 bg-sdg-orange/5" : "border-line bg-white"}`}>
-        <svg width="42" height="42" viewBox="0 0 46 46" className="-rotate-90" aria-hidden>
+      <div role="timer" aria-label={`Tiempo restante de ${label}: ${mm} minutos ${ss} segundos`} className={`flex items-center gap-2 rounded-xl border py-1 pl-1 pr-3 sm:gap-3 sm:pr-4 transition-colors duration-500 ${state === "crit" ? "border-sdg-red/40 bg-sdg-red/5" : state === "warn" ? "border-sdg-orange/40 bg-sdg-orange/5" : "border-line bg-white"}`}>
+        <svg width="42" height="42" viewBox="0 0 46 46" className="h-8 w-8 -rotate-90 sm:h-[42px] sm:w-[42px]" aria-hidden>
           <circle cx="23" cy="23" r={R} fill="none" stroke={color} strokeOpacity="0.12" strokeWidth="5" />
           <circle cx="23" cy="23" r={R} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} style={{ transition: "stroke-dashoffset 0.5s linear, stroke 0.5s" }} />
         </svg>
         <div className="leading-none">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-600">{label}</div>
-          <div className="mt-1 font-display text-2xl font-extrabold tabular-nums" style={{ color }}>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600 sm:text-[11px]">{label}</div>
+          <div className="mt-0.5 font-display text-xl font-extrabold tabular-nums sm:mt-1 sm:text-2xl" style={{ color }}>
             {mm}:{ss}
           </div>
         </div>

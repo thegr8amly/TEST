@@ -286,8 +286,8 @@ function Shell({ children, phase = -1, name, timer, focus = false, online, saved
     <div className="min-h-dvh bg-mist">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-navy">Saltar al contenido</a>
       <header className="sticky top-0 z-30 border-b border-line bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
-          {focus ? <BrandLockup href="#" /> : <BrandLockup />}
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:gap-4 sm:px-8 sm:py-2.5">
+          {focus ? <BrandLockup href="#" compact /> : <BrandLockup compact />}
           {phase >= 0 && (
             <nav aria-label="Progreso de la evaluación" className="hidden 2xl:block">
               <ol className="flex items-center gap-1 text-xs font-semibold">

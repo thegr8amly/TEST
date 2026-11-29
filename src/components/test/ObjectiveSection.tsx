@@ -100,6 +100,8 @@ export function ObjectiveSection({
   onDone: (timedOut: boolean) => void;
 }) {
   const [testlet, setTestlet] = useState<PublicTestlet | null>(null);
+  /** Phones: the reading text stays pinned above the questions; the candidate can fold it away. */
+  const [textOpen, setTextOpen] = useState(true);
   const [index, setIndex] = useState(0);
   const [total, setTotal] = useState(5);
   const [choices, setChoices] = useState<Record<string, number>>({});
@@ -181,18 +183,25 @@ export function ObjectiveSection({
 
       {!error && !loading && testlet && (
         <div key={testlet.id} className={`grid gap-5 motion-safe:animate-rise ${listening ? "lg:grid-cols-[0.9fr_1.1fr]" : "lg:grid-cols-[1.1fr_1fr]"}`}>
-          <div className="lg:sticky lg:top-24 lg:self-start">
+          <div className="sticky top-[68px] z-10 sm:top-[82px] lg:top-24 lg:self-start">
             <h2 ref={headingRef} tabIndex={-1} className="sr-only">{testlet.title}</h2>
             {listening ? (
               <>
                 <AudioPlayer testlet={testlet} plays={played} onPlayed={() => onPlay(testlet.id)} />
-                <p className="mt-3 px-1 text-sm text-slate-600">{testlet.context}</p>
+                <p className="mt-3 hidden px-1 text-sm text-slate-600 sm:block">{testlet.context}</p>
               </>
             ) : (
-              <Card className="!p-6 sm:!p-7">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">{testlet.context}</p>
-                <h3 className="mt-2 font-display text-xl font-bold text-navy">{testlet.title}</h3>
-                <div className="prose-passage mt-4 max-h-[62vh] overflow-y-auto pr-2 font-[450] text-[16px] leading-[1.75] text-slate-800" tabIndex={0} aria-label="Texto de lectura">
+              <Card className="!p-4 shadow-[0_8px_24px_-12px_rgba(19,37,68,0.35)] sm:!p-7 lg:shadow-none">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">{testlet.context}</p>
+                    <h3 className="mt-1 font-display text-base font-bold text-navy sm:mt-2 sm:text-xl">{testlet.title}</h3>
+                  </div>
+                  <button type="button" onClick={() => setTextOpen((o) => !o)} aria-expanded={textOpen} aria-controls={`text-${testlet.id}`} className="shrink-0 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-royal focus-visible:outline-2 focus-visible:outline-royal lg:hidden">
+                    {textOpen ? "Ocultar texto" : "Ver texto"}
+                  </button>
+                </div>
+                <div id={`text-${testlet.id}`} className={`prose-passage mt-2 max-h-[30vh] ${textOpen ? "" : "max-lg:hidden"} overflow-y-auto overscroll-contain pr-2 font-[450] text-[15px] leading-[1.65] text-slate-800 sm:mt-4 sm:max-h-[40vh] sm:text-[16px] sm:leading-[1.75] lg:max-h-[62vh]`} tabIndex={0} aria-label="Texto de lectura">
                   {testlet.passage?.split(/\n\n/).map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}
                 </div>
               </Card>
@@ -201,7 +210,7 @@ export function ObjectiveSection({
 
           <div className="space-y-4">
             {testlet.questions.map((q, qi) => (
-              <Card key={q.id} as="fieldset" className="!p-5 sm:!p-6">
+              <Card key={q.id} as="fieldset" className="!p-4 sm:!p-6">
                 <legend className="sr-only">Pregunta {qi + 1}</legend>
                 <div className="flex gap-3">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-mist font-display text-xs font-bold text-navy ring-1 ring-line" aria-hidden>{qi + 1}</span>
@@ -217,7 +226,7 @@ export function ObjectiveSection({
                         role="radio"
                         aria-checked={on}
                         onClick={() => setChoices((c) => ({ ...c, [q.id]: oi }))}
-                        className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-[15px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal ${on ? "border-navy bg-navy/[0.06] text-navy" : "border-line bg-white text-slate-800 hover:border-navy/40"}`}
+                        className={`flex min-h-12 scroll-mb-28 items-center gap-3 rounded-xl border ${listening || !textOpen ? "scroll-mt-40" : "scroll-mt-[calc(30vh+140px)]"} lg:scroll-m-0 px-3.5 py-2.5 text-left text-[15px] sm:px-4 sm:py-3 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal ${on ? "border-navy bg-navy/[0.06] text-navy" : "border-line bg-white text-slate-800 hover:border-navy/40"}`}
                       >
                         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${on ? "bg-navy text-white" : "bg-mist text-slate-700 ring-1 ring-line"}`} aria-hidden>{LETTERS[oi]}</span>
                         {o}
@@ -227,11 +236,11 @@ export function ObjectiveSection({
                 </div>
               </Card>
             ))}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p className="text-sm text-slate-600" aria-live="polite">
+            <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-0 sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0 sm:pt-1 sm:backdrop-blur-none">
+              <p className="text-xs text-slate-600 sm:text-sm" aria-live="polite">
                 {listening && played === 0 ? "Reproduce el audio antes de responder." : `${answered} de ${testlet.questions.length} respondidas.${complete ? " Al continuar no podrás volver a este bloque." : ""}`}
               </p>
-              <Button disabled={!complete} onClick={() => commit()}>
+              <Button disabled={!complete} onClick={() => commit()} className="w-full sm:w-auto">
                 {index + 1 >= total ? "Enviar sección" : "Enviar bloque y continuar"}
               </Button>
             </div>

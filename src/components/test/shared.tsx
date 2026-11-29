@@ -156,7 +156,7 @@ export function Button({ children, disabled, onClick, type = "button", className
 export const PrimaryButton = Button;
 
 export function Card({ children, className = "", as: Tag = "div" }: { children: React.ReactNode; className?: string; as?: "div" | "section" | "fieldset" }) {
-  return <Tag className={`rounded-2xl border border-line bg-white p-6 sm:p-8 ${className}`}>{children}</Tag>;
+  return <Tag className={`rounded-2xl border border-line bg-white p-5 sm:p-8 ${className}`}>{children}</Tag>;
 }
 
 export function StepHeading({ eyebrow, title, lead }: { eyebrow: string; title: string; lead?: string }) {

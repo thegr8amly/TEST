@@ -21,7 +21,7 @@ export function Reveal({ children, delay = 0, className = "", as: Tag = "div" }:
   }, []);
   return (
      
-    <Tag ref={ref as any} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>
+    <Tag ref={ref as any} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms`, ["--d" as string]: `${delay}ms` } as React.CSSProperties}>
       {children}
     </Tag>
   );
